@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<title>实验八 · 自动化测试报告</title>
+<style>
+body{font-family:Arial,"PingFang SC",sans-serif;color:#162234;
+margin:30px auto;max-width:1080px;line-height:1.55;font-size:20px}
+h1{font-size:30px;margin:0 0 10px} h2{font-size:23px;margin:22px 0 10px}
+p{margin:8px 0} .meta{color:#526071;font-size:17px}
+.pass{background:#edf7ee;border-left:5px solid #268142;padding:12px 18px}
+table{border-collapse:collapse;width:100%;font-size:19px}
+th,td{border:1px solid #c9d1da;padding:9px 16px;text-align:left}
+th{background:#f2f4f7} .columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.box{border:1px solid #c9d1da;padding:12px 16px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.55;
+font-family:Menlo,monospace;background:#f5f6f8;padding:12px}
+small{font-size:16px} a{color:#265a9f} details{margin-top:20px}
+</style>
+<h1>实验八：单元测试与缺陷修复</h1>
+<p class="meta">校园兼职信息管理平台 · unittest + coverage.py 7.18.0 · Python 3.12.14</p>
+<p class="pass"><strong>53 项测试全部通过</strong>
+　记录耗时：0.251 s<br>
+<small>既有 29 项 + 新增隔离单元测试 20 项 + 整数边界回归 4 项</small></p>
+<h2>覆盖率对比</h2>
+<table><tr><th>指标</th><th>既有测试基线</th><th>修复并扩充后</th></tr><tr><td>测试方法</td><td>29 / 29 通过</td><td>53 / 53 通过</td></tr><tr><td>语句覆盖</td><td>314/319 (98.43%)</td><td>320/320 (100.00%)</td></tr><tr><td>分支覆盖</td><td>59/62 (95.16%)</td><td>61/62 (98.39%)</td></tr></table>
+<p class="meta">范围：campus_jobs，排除命令行演示入口 __main__.py。
+申请核心模块：语句 131/131，分支 40/40。</p>
+<h2>TDD：先复现，再修复</h2>
+<div class="columns"><section class="box"><strong>Red · 修复前原始记录</strong>
+<p>ID / offset = 2**63</p><pre>OverflowError: Python int too large to convert to SQLite INTEGER
+FAILED (failures=1, errors=4)</pre>
+<small>4 个方法中 2 个未通过；4 次整数溢出，并触发 1 项审计断言失败。</small>
+</section><section class="box"><strong>Green · 修复后边界回归</strong>
+<p>先校验 SQLite 整数上限，再执行 SQL</p><pre>Ran 4 tests in 0.021s
+
+OK</pre>
+<small>超上限返回 INVALID_INPUT；最大合法整数仍可正常绑定，失败审计恢复。</small>
+</section></div>
+<p class="meta">本页面由 tests.txt、tdd-red.txt、tdd-green.txt 和 coverage JSON 生成，
+展示已记录的真实运行结果；不是重新运行测试。</p>
+<p><a href="htmlcov/index.html">查看逐文件覆盖率</a> ·
+<a href="TEST_REPORT.md">测试分析与用例说明</a></p>
+<details><summary>完整测试输出</summary><pre>test_admin_cannot_query_application_interface (test_application_unit.ApplicationUnitTests.test_admin_cannot_query_application_interface) ... ok
+test_default_business_clock_is_timezone_aware (test_application_unit.ApplicationUnitTests.test_default_business_clock_is_timezone_aware) ... ok
+test_deleted_user_is_logged_with_anonymous_actor (test_application_unit.ApplicationUnitTests.test_deleted_user_is_logged_with_anonymous_actor) ... ok
+test_existing_nonwithdrawn_application_blocks_creation (test_application_unit.ApplicationUnitTests.test_existing_nonwithdrawn_application_blocks_creation) ... ok
+test_failure_audit_error_preserves_original_rejection (test_application_unit.ApplicationUnitTests.test_failure_audit_error_preserves_original_rejection) ... ok
+test_full_quota_blocks_acceptance (test_application_unit.ApplicationUnitTests.test_full_quota_blocks_acceptance) ... ok
+test_full_quota_blocks_submission (test_application_unit.ApplicationUnitTests.test_full_quota_blocks_submission) ... ok
+test_invalid_rejection_reasons_never_update (test_application_unit.ApplicationUnitTests.test_invalid_rejection_reasons_never_update) ... ok
+test_lost_restore_race_has_no_success_audit (test_application_unit.ApplicationUnitTests.test_lost_restore_race_has_no_success_audit) ... ok
+test_naive_clock_is_a_configuration_error (test_application_unit.ApplicationUnitTests.test_naive_clock_is_a_configuration_error) ... ok
+test_owner_can_accept_with_remaining_quota (test_application_unit.ApplicationUnitTests.test_owner_can_accept_with_remaining_quota) ... ok
+test_query_forwards_actor_and_pagination (test_application_unit.ApplicationUnitTests.test_query_forwards_actor_and_pagination) ... ok
+test_rejection_reason_valid_boundaries_are_trimmed (test_application_unit.ApplicationUnitTests.test_rejection_reason_valid_boundaries_are_trimmed) ... ok
+test_repeated_withdrawal_does_not_rewrite_state (test_application_unit.ApplicationUnitTests.test_repeated_withdrawal_does_not_rewrite_state) ... ok
+test_storage_failure_maps_to_stable_business_error (test_application_unit.ApplicationUnitTests.test_storage_failure_maps_to_stable_business_error) ... ok
+test_submit_creates_pending_and_success_audit (test_application_unit.ApplicationUnitTests.test_submit_creates_pending_and_success_audit) ... ok
+test_unavailable_or_deadline_job_does_not_create (test_application_unit.ApplicationUnitTests.test_unavailable_or_deadline_job_does_not_create) ... ok
+test_utc_clock_normalizes_before_persistence (test_application_unit.ApplicationUnitTests.test_utc_clock_normalizes_before_persistence) ... ok
+test_withdraw_pending_transitions_once (test_application_unit.ApplicationUnitTests.test_withdraw_pending_transitions_once) ... ok
+test_withdrawn_application_restores_original_id (test_application_unit.ApplicationUnitTests.test_withdrawn_application_restores_original_id) ... ok
+test_closed_job_blocks_new_but_allows_existing_decision (test_applications.ApplicationTests.test_closed_job_blocks_new_but_allows_existing_decision)
+Closing a job does not discard pending applications. ... ok
+test_concurrent_accepts_cannot_overbook (test_applications.ApplicationTests.test_concurrent_accepts_cannot_overbook)
+Two real connections compete for the last vacancy. ... ok
+test_concurrent_withdraw_and_accept_have_one_winner (test_applications.ApplicationTests.test_concurrent_withdraw_and_accept_have_one_winner)
+Concurrent state changes cannot overwrite each other. ... ok
+test_conditional_update_checks_row_count (test_applications.ApplicationTests.test_conditional_update_checks_row_count)
+A zero-row update reports conflict without a success event. ... ok
+test_duplicate_pending_and_accepted (test_applications.ApplicationTests.test_duplicate_pending_and_accepted)
+Both pending and accepted records prevent another submission. ... ok
+test_expired_job_allows_existing_decision (test_applications.ApplicationTests.test_expired_job_allows_existing_decision)
+Existing pending applications remain processable after expiry. ... ok
+test_job_statuses_and_deadline_boundary (test_applications.ApplicationTests.test_job_statuses_and_deadline_boundary)
+Only approved jobs strictly before the deadline accept entries. ... ok
+test_missing_and_invalid_ids (test_applications.ApplicationTests.test_missing_and_invalid_ids)
+IDs are validated before SQL; absent records have stable errors. ... ok
+test_ownership_for_withdraw_and_decision (test_applications.ApplicationTests.test_ownership_for_withdraw_and_decision)
+Students and employers may mutate only their own records. ... ok
+test_pending_does_not_reserve_quota (test_applications.ApplicationTests.test_pending_does_not_reserve_quota)
+Several pending applications may compete for one vacancy. ... ok
+test_profile_required (test_applications.ApplicationTests.test_profile_required)
+Missing profile values cannot pass submission checks. ... ok
+test_query_ownership_and_pagination (test_applications.ApplicationTests.test_query_ownership_and_pagination)
+Filtering happens before pagination and excludes others&#x27; rows. ... ok
+test_reason_and_decision_validation (test_applications.ApplicationTests.test_reason_and_decision_validation)
+Reject requires a trimmed reason of 1 through 500 characters. ... ok
+test_rejected_cannot_reapply (test_applications.ApplicationTests.test_rejected_cannot_reapply)
+A rejection is a terminal state for this student/job pair. ... ok
+test_role_and_disabled_account_rechecked (test_applications.ApplicationTests.test_role_and_disabled_account_rechecked)
+Old sessions do not preserve a role or enabled status. ... ok
+test_schema_constraints_and_no_database_overwrite (test_applications.ApplicationTests.test_schema_constraints_and_no_database_overwrite)
+Keep the previous design&#x27;s foreign keys and unique pair intact. ... ok
+test_submit_calls_user_and_job_interfaces (test_applications.ApplicationTests.test_submit_calls_user_and_job_interfaces)
+Integration calls both neighboring service interfaces. ... ok
+test_success_audit_failure_rolls_back_business_write (test_applications.ApplicationTests.test_success_audit_failure_rolls_back_business_write)
+A failed success log rolls back data, then records failure. ... ok
+test_terminal_state_cannot_be_overwritten (test_applications.ApplicationTests.test_terminal_state_cannot_be_overwritten)
+A completed decision cannot be withdrawn or decided again. ... ok
+test_untrusted_identity_rejected_and_logged_anonymously (test_applications.ApplicationTests.test_untrusted_identity_rejected_and_logged_anonymously)
+Passing a user ID or fabricated token cannot establish identity. ... ok
+test_withdraw_idempotent_and_reapply_same_id (test_applications.ApplicationTests.test_withdraw_idempotent_and_reapply_same_id)
+A retry is safe; reapplication updates time and keeps identity. ... ok
+test_id_above_sqlite_max_is_rejected (test_integer_boundaries.IntegerBoundaryTests.test_id_above_sqlite_max_is_rejected)
+The first unbindable positive integer is an input error. ... ok
+test_offset_above_sqlite_max_is_rejected (test_integer_boundaries.IntegerBoundaryTests.test_offset_above_sqlite_max_is_rejected)
+Pagination must validate the storage upper bound, not just sign. ... ok
+test_pagination_lower_and_upper_limits (test_integer_boundaries.IntegerBoundaryTests.test_pagination_lower_and_upper_limits)
+Check both valid endpoints and neighboring invalid values. ... ok
+test_sqlite_max_remains_a_valid_boundary (test_integer_boundaries.IntegerBoundaryTests.test_sqlite_max_remains_a_valid_boundary)
+The largest bindable ID is absent, rather than invalid. ... ok
+test_deadline_and_timezone_normalization (test_jobs.JobQueryTests.test_deadline_and_timezone_normalization)
+The deadline itself is excluded; equivalent UTC time agrees. ... ok
+test_eligible_jobs_order_and_limit (test_jobs.JobQueryTests.test_eligible_jobs_order_and_limit)
+An explicit ordering makes the bounded result reproducible. ... ok
+test_invalid_clock_and_limit (test_jobs.JobQueryTests.test_invalid_clock_and_limit)
+Reject ambiguous naive dates and invalid result limits. ... ok
+test_pending_does_not_consume_quota_but_accepted_does (test_jobs.JobQueryTests.test_pending_does_not_consume_quota_but_accepted_does)
+Only accepted applications exclude a fully booked job. ... ok
+test_unapproved_and_closed_jobs_are_hidden (test_jobs.JobQueryTests.test_unapproved_and_closed_jobs_are_hidden)
+Filtering uses persisted status, including valid closed metadata. ... ok
+test_other_sessions_remain_valid (test_sessions.SessionTests.test_other_sessions_remain_valid)
+Logging out one session does not log out another session. ... ok
+test_retries_and_invalid_tokens_are_safe (test_sessions.SessionTests.test_retries_and_invalid_tokens_are_safe)
+Revoking the same or an unknown token is idempotent. ... ok
+test_revoked_token_cannot_submit (test_sessions.SessionTests.test_revoked_token_cannot_submit)
+A revoked session is rejected at the next business call. ... ok
+
+----------------------------------------------------------------------
+Ran 53 tests in 0.251s
+
+OK
+</pre></details>
+</html>

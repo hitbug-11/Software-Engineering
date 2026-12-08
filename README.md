@@ -187,4 +187,6 @@ python3 -m venv .venv
 coverage 文本表中的 `Cover` 为语句与分支的综合指标（99.74%），不是单独的语句覆盖率。
 申请核心模块的 131 条语句与 40 条分支均已覆盖。
 完整分析见 [实验八测试报告](docs/lab8/TEST_REPORT.md)，
+汇总页面见 [测试结果与修复对照](docs/lab8/summary.html)；
+`.venv/bin/python scripts/render_test_report.py` 可从已保存日志重新生成汇总页面。
 HTML 覆盖率报告在本地 `docs/lab8/htmlcov/index.html`，可由上列命令重新生成。

@@ -95,3 +95,7 @@ python3 -m venv .venv
 
 如需复现原始缺陷，可在独立克隆中检出 5ee7eb4 后执行边界测试；
 该提交故意保留当时尚未修复的缺陷，以记录测试先行的开发过程，稳定分支包含修复。
+
+结果汇总页面：[summary.html](summary.html)，由真实日志与覆盖率数据生成；
+`scripts/render_test_report.py` 仅渲染已有记录，不替代重新执行测试。
+浏览器实际页面截图保存在 screenshots/，其中覆盖率截图为 coverage 工具原生报告。
