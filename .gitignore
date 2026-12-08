@@ -6,3 +6,8 @@ __pycache__/
 *.sqlite3-journal
 *.sqlite3-shm
 *.sqlite3-wal
+
+# Local coverage data and regenerated HTML report
+.coverage
+.coverage.*
+docs/lab8/htmlcov/

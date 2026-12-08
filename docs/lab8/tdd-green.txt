@@ -1,0 +1,13 @@
+test_id_above_sqlite_max_is_rejected (tests.test_integer_boundaries.IntegerBoundaryTests.test_id_above_sqlite_max_is_rejected)
+The first unbindable positive integer is an input error. ... ok
+test_offset_above_sqlite_max_is_rejected (tests.test_integer_boundaries.IntegerBoundaryTests.test_offset_above_sqlite_max_is_rejected)
+Pagination must validate the storage upper bound, not just sign. ... ok
+test_pagination_lower_and_upper_limits (tests.test_integer_boundaries.IntegerBoundaryTests.test_pagination_lower_and_upper_limits)
+Check both valid endpoints and neighboring invalid values. ... ok
+test_sqlite_max_remains_a_valid_boundary (tests.test_integer_boundaries.IntegerBoundaryTests.test_sqlite_max_remains_a_valid_boundary)
+The largest bindable ID is absent, rather than invalid. ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.021s
+
+OK
