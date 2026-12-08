@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 from typing import Callable
 
-from .applications import ApplicationService, current_time
+from .applications import ApplicationService, BUSINESS_TIMEZONE, current_time
 from .database import Database
 from .jobs import JobService
 from .repository import AuditRepository, Repository
@@ -28,6 +28,13 @@ def seed_demo_data(database: Database, now: datetime) -> None:
     Password fields deliberately contain an unusable marker. This fixture
     loader neither implements login nor creates usable login credentials.
     """
+    if (
+        not isinstance(now, datetime) or now.tzinfo is None
+        or now.utcoffset() is None
+    ):
+        raise ValueError("Fixture time must be a timezone-aware datetime")
+    now = now.astimezone(BUSINESS_TIMEZONE)
+
     def stamp(days: int) -> str:
         return (now + timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
 

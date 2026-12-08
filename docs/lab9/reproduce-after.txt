@@ -1,0 +1,21 @@
+{
+  "seeded_at": "2026-12-08T01:00:00+00:00",
+  "checked_at": "2026-12-08T21:00:00+00:00",
+  "expected": {
+    "deadline": "2026-12-09 09:00:00",
+    "available_jobs": [
+      1,
+      2
+    ],
+    "submit_result": "pending"
+  },
+  "actual": {
+    "deadline": "2026-12-09 09:00:00",
+    "available_jobs": [
+      1,
+      2
+    ],
+    "submit_result": "pending"
+  },
+  "matches_expected": true
+}
