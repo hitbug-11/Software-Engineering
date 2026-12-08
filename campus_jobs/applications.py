@@ -14,6 +14,7 @@ from .users import UserService
 
 
 BUSINESS_TIMEZONE = ZoneInfo("Asia/Shanghai")
+SQLITE_INTEGER_MAX = 2 ** 63 - 1
 LOGGER = logging.getLogger(__name__)
 Result = TypeVar("Result")
 
@@ -49,8 +50,11 @@ class ApplicationService:
 
     @staticmethod
     def _require_id(record_id: int) -> None:
-        if type(record_id) is not int or record_id <= 0:
-            raise BusinessError("INVALID_INPUT", "记录ID必须为正整数")
+        if (
+            type(record_id) is not int
+            or not 1 <= record_id <= SQLITE_INTEGER_MAX
+        ):
+            raise BusinessError("INVALID_INPUT", "记录ID超出有效整数范围")
 
     @staticmethod
     def _require_one(updated: int) -> None:
@@ -229,7 +233,8 @@ class ApplicationService:
                 raise BusinessError("FORBIDDEN", "此接口仅供学生和招聘方使用")
             if (
                 type(limit) is not int or not 1 <= limit <= 100
-                or type(offset) is not int or offset < 0
+                or type(offset) is not int
+                or not 0 <= offset <= SQLITE_INTEGER_MAX
             ):
                 raise BusinessError("INVALID_INPUT", "分页参数不合法")
             return self.repository.list_applications(tx, actor, limit, offset)

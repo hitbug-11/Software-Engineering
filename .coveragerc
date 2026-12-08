@@ -1,0 +1,12 @@
+[run]
+branch = True
+source = campus_jobs
+omit = campus_jobs/__main__.py
+
+[report]
+show_missing = True
+precision = 2
+
+[html]
+directory = docs/lab8/htmlcov
+title = Lab 8 - Campus Jobs Coverage
