@@ -1,0 +1,124 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mxfile host="Electron" agent="draw.io" version="32.6.10" type="device">
+  <diagram name="岗位管理与审核" id="job-audit">
+    <mxGraphModel dx="1080" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1080" pageHeight="820" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="boundary" value="校园兼职信息管理平台 — 岗位管理与审核" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;verticalAlign=top;spacingTop=16;align=center;fontStyle=1;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="130" y="40" width="820" height="750" as="geometry"/>
+        </mxCell>
+        <mxCell id="employer" value="招聘方" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#ffffff;outlineConnect=0;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="25" y="250" width="55" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="admin" value="管理员" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#ffffff;outlineConnect=0;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="300" width="55" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="student" value="学生" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#ffffff;outlineConnect=0;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="25" y="610" width="55" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="submit" value="提交与修改岗位&#10;FR-03" style="ellipse;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="180" y="170" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="close" value="关闭本人岗位&#10;FR-09" style="ellipse;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="180" y="390" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="audit" value="审核岗位&#10;FR-04" style="ellipse;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="650" y="170" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="down" value="下架违规岗位&#10;FR-09" style="ellipse;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="650" y="350" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="disable" value="停用异常账号&#10;FR-09" style="ellipse;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="650" y="530" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="query" value="查询岗位&#10;FR-05" style="ellipse;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="180" y="610" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge0" value="" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=Arial;fontSize=23;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="employer" target="submit">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge1" value="" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=Arial;fontSize=23;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="employer" target="close">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge2" value="" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=Arial;fontSize=23;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="admin" target="audit">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge3" value="" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=Arial;fontSize=23;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="admin" target="down">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge4" value="" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=Arial;fontSize=23;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="admin" target="disable">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge5" value="" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=Arial;fontSize=23;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="student" target="query">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="申请管理" id="application">
+    <mxGraphModel dx="1080" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1080" pageHeight="820" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="boundary" value="校园兼职信息管理平台 — 申请管理" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;verticalAlign=top;spacingTop=16;align=center;fontStyle=1;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="130" y="40" width="820" height="750" as="geometry"/>
+        </mxCell>
+        <mxCell id="student" value="学生" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#ffffff;outlineConnect=0;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="25" y="320" width="55" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="employer" value="招聘方" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#ffffff;outlineConnect=0;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="460" width="55" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="apply" value="提交申请&#10;FR-06" style="ellipse;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="170" y="150" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="validate" value="校验申请条件" style="ellipse;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="600" y="150" width="300" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="progress" value="查询本人申请&#10;FR-08" style="ellipse;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="170" y="320" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="withdraw" value="撤回申请&#10;FR-08" style="ellipse;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="170" y="490" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="list" value="查看岗位申请&#10;FR-08" style="ellipse;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="650" y="320" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="hire" value="录用申请&#10;FR-07" style="ellipse;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="650" y="490" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="reject" value="拒绝申请&#10;FR-07" style="ellipse;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="650" y="660" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="quota" value="校验剩余名额" style="ellipse;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="170" y="660" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge0" value="" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=Arial;fontSize=23;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="student" target="apply">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge1" value="" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=Arial;fontSize=23;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="student" target="progress">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge2" value="" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=Arial;fontSize=23;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="student" target="withdraw">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge3" value="" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=Arial;fontSize=23;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="employer" target="list">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge4" value="" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=Arial;fontSize=23;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="employer" target="hire">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge5" value="" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=Arial;fontSize=23;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="employer" target="reject">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="inc1" value="«include»" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=Arial;fontSize=23;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;dashed=1;dashPattern=6 4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="apply" target="validate">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="inc2" value="«include»" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=Arial;fontSize=23;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;dashed=1;dashPattern=6 4;exitX=0;exitY=0.7;entryX=1;entryY=0.3;" edge="1" parent="1" source="hire" target="quota">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

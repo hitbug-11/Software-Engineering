@@ -8,5 +8,5 @@ show_missing = True
 precision = 2
 
 [html]
-directory = docs/lab8/htmlcov
-title = Lab 8 - Campus Jobs Coverage
+directory = htmlcov
+title = Campus Jobs Coverage

@@ -11,3 +11,13 @@ __pycache__/
 .coverage
 .coverage.*
 docs/lab8/htmlcov/
+
+instance/
+.env
+*.db
+*.db-*
+*.egg-info/
+build/
+dist/
+.ruff_cache/
+htmlcov/

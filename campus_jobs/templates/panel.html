@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block body %}
+    <h1>{{ dict(profile='个人资料',applications=('我的申请' if role=='student' else '申请处理'),accounts='账号管理',audit='操作日志')[section] }}</h1>
+    {% if section=="profile" %}
+        <form class="card narrow stack" method="post" action="/actions/profile">
+            {{ token() }}
+            <p>{{ g.user.username }} · {{ labels[role] }}　以下资料均必填</p>
+            <label>
+                姓名或单位名称
+                <input required
+                       name="display_name"
+                       maxlength="50"
+                       value="{{ g.user.display_name or '' }}">
+            </label>
+            <label>
+                联系方式
+                <input required
+                       name="contact"
+                       minlength="5"
+                       maxlength="50"
+                       value="{{ g.user.contact or '' }}">
+            </label>
+            <button>保存资料</button>
+        </form>
+    {% elif section=="applications" %}
+        {% for a in rows %}
+            <article class="card">
+                <div class="row">
+                    <h2>
+                        <a href="/jobs/{{ a.job_id }}">{{ a.title }}</a>
+                    </h2>
+                    <span class="tag">{{ labels[a.status] }}</span>
+                </div>
+                <p>申请 #{{ a.id }} · {{ a.submitted_at }} 提交 · 岗位{{'已关闭' if a.job_status=='closed' else ('已截止' if a.deadline<=g.now else ('已招满' if a.hired>=a.headcount else '招聘中'))}} · 已录用 {{ a.hired }} / {{ a.headcount }} 人</p>
+                {% if a.processed_at %}
+                    <p>处理时间　{{ a.processed_at }}　{{ a.decision_reason or '' }}</p>
+                {% endif %}
+                {% if role=="employer" %}
+                    <p>申请人　{{ a.display_name }} · {{ a.contact }}</p>
+                {% endif %}
+                {% if a.status=="pending" %}
+                    {% if role=="student" %}
+                        <form method="post" action="/actions/withdraw">
+                            {{ token(a.id) }}
+                            <button class="danger">撤回申请</button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="/actions/decide">
+                            {{ token(a.id) }}
+                            <label>
+                                拒绝原因（拒绝时必填）
+                                <input name="reason" maxlength="500">
+                            </label>
+                            <button name="decision"
+                                    value="accept"
+                                    {% if a.hired>=a.headcount %}disabled{% endif %}>录用</button>
+                            <button class="danger" name="decision" value="reject">拒绝</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </article>
+        {% else %}
+            <p class="empty">暂无申请记录。</p>
+        {% endfor %}
+    {% elif section=="accounts" %}
+        {% for u in rows %}
+            <article class="card">
+                <div class="row">
+                    <b>{{ u.username }} · {{ labels[u.role] }}　{{ u.display_name or '' }}</b>{{'已启用' if u.enabled else '已停用'}}
+                </div>
+                {% if u.enabled and u.id!=g.user.id %}
+                    <details>
+                        <summary>停用账号</summary>
+                        <form method="post" action="/actions/disable">
+                            {{ token(u.id) }}{{ reason("停用原因") }}
+                            <p>该账号将无法登录，其已通过的岗位将同步关闭。</p>
+                            <button class="danger">确认停用</button>
+                        </form>
+                    </details>
+                {% endif %}
+            </article>
+        {% endfor %}
+    {% else %}
+        <div class="card scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>时间</th>
+                        <th>用户编号</th>
+                        <th>操作</th>
+                        <th>对象</th>
+                        <th>结果</th>
+                        <th>详情</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rows %}
+                        <tr>
+                            <td>{{ r.created_at }}</td>
+                            <td>{{ r.actor_id or '匿名' }}</td>
+                            <td>{{ r.action }}</td>
+                            <td>{{ r.object_type }} #{{ r.object_ref }}</td>
+                            <td>{{ labels[r.result] }}</td>
+                            <td>{{ r.detail or '—' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% set page = request.args.get('page',1)|int %}
+        {% if page>1 %}
+            <a href="?page={{ page-1 }}">上一页</a>
+        {% endif %}
+        {% if rows|length==100 %}
+            <a href="?page={{ page+1 }}">下一页</a>
+        {% endif %}
+    {% endif %}
+{% endblock %}
