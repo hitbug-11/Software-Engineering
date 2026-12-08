@@ -1,0 +1,5 @@
+Python: 3.12.14
+SQLite: 3.53.1
+OS: macOS-26.7.3-arm64-arm-64bit
+coverage.py: Coverage.py, version 7.18.0 with C extension
+Full documentation is at https://coverage.readthedocs.io/en/7.18.0

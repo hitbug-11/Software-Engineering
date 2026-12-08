@@ -1,0 +1,62 @@
+test_utc_seed_persists_business_timezone (tests.test_integration.ClockIntegrationTests.test_utc_seed_persists_business_timezone)
+IT01: equal instants seed equal business timestamps. ... FAIL
+test_utc_seed_preserves_deadline_across_interfaces (tests.test_integration.ClockIntegrationTests.test_utc_seed_preserves_deadline_across_interfaces)
+IT02: at +20h, listing and submission still have four hours. ... 
+  test_utc_seed_preserves_deadline_across_interfaces (tests.test_integration.ClockIntegrationTests.test_utc_seed_preserves_deadline_across_interfaces) (interface='available jobs')
+IT02: at +20h, listing and submission still have four hours. ... FAIL
+  test_utc_seed_preserves_deadline_across_interfaces (tests.test_integration.ClockIntegrationTests.test_utc_seed_preserves_deadline_across_interfaces) (interface='submit application')
+IT02: at +20h, listing and submission still have four hours. ... ERROR
+
+======================================================================
+ERROR: test_utc_seed_preserves_deadline_across_interfaces (tests.test_integration.ClockIntegrationTests.test_utc_seed_preserves_deadline_across_interfaces) (interface='submit application')
+IT02: at +20h, listing and submission still have four hours.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integration.py", line 83, in test_utc_seed_preserves_deadline_across_interfaces
+    result = self.service.submit_application(self.tokens[1], 1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 143, in submit_application
+    return self._execute(
+           ^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 90, in _execute
+    result = operation(tx, actor, self._now())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 117, in submit
+    raise BusinessError("JOB_UNAVAILABLE", "岗位当前不可申请")
+campus_jobs.models.BusinessError: 岗位当前不可申请
+
+======================================================================
+FAIL: test_utc_seed_persists_business_timezone (tests.test_integration.ClockIntegrationTests.test_utc_seed_persists_business_timezone)
+IT01: equal instants seed equal business timestamps.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integration.py", line 71, in test_utc_seed_persists_business_timezone
+    self.assertEqual(expected, self.rows(query))
+AssertionError: Lists differ: [('2026-12-07 09:00:00', '2026-12-09 09:00:00', '2026-12[127 chars]00')] != [('2026-12-07 01:00:00', '2026-12-09 01:00:00', '2026-12[127 chars]00')]
+
+First differing element 0:
+('2026-12-07 09:00:00', '2026-12-09 09:00:00', '2026-12[32 chars]:00')
+('2026-12-07 01:00:00', '2026-12-09 01:00:00', '2026-12[32 chars]:00')
+
+Diff is 756 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_utc_seed_preserves_deadline_across_interfaces (tests.test_integration.ClockIntegrationTests.test_utc_seed_preserves_deadline_across_interfaces) (interface='available jobs')
+IT02: at +20h, listing and submission still have four hours.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integration.py", line 81, in test_utc_seed_preserves_deadline_across_interfaces
+    self.assertEqual([1, 2], self.available())
+AssertionError: Lists differ: [1, 2] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+1
+
+- [1, 2]
++ []
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.011s
+
+FAILED (failures=2, errors=1)

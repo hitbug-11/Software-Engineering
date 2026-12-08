@@ -1,0 +1,9 @@
+test_utc_seed_persists_business_timezone (tests.test_integration.ClockIntegrationTests.test_utc_seed_persists_business_timezone)
+IT01: equal instants seed equal business timestamps. ... ok
+test_utc_seed_preserves_deadline_across_interfaces (tests.test_integration.ClockIntegrationTests.test_utc_seed_preserves_deadline_across_interfaces)
+IT02: at +20h, listing and submission still have four hours. ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.107s
+
+OK
