@@ -67,12 +67,12 @@ FEATURES = ("applications", "session-revocation", "available-jobs")
 处理命令顺序为 `git status`、查看冲突文件、编辑整合、运行测试与语法检查、
 `git diff --check`、`git add campus_jobs/__init__.py`、`git commit`。
 `git ls-files -u` 结果为空。合并提交 `11a745c` 保留两个父提交，没有用强推、重置或
-单选一侧覆盖另一侧功能。原始冲突输出和解决结果保存在 [conflict.txt](docs/lab7/conflict.txt)。
+单选一侧覆盖另一侧功能。原始冲突输出和解决结果保存在 [conflict.txt](../lab7/conflict.txt)。
 
 ## 集成验证
 
 最终 29 项测试全部通过：原有申请模块 21 项，新增会话模块 3 项，岗位查询模块 5 项。
-测试日志见 [tests.txt](docs/lab7/tests.txt)，实际演示输出见 [demo.txt](docs/lab7/demo.txt)。
+测试日志见 [tests.txt](../lab7/tests.txt)，实际演示输出见 [demo.txt](../lab7/demo.txt)。
 演示中岗位 1 被录满后，可申请岗位仅剩 `[2]`；撤销学生会话后，后续查询返回
 `NOT_AUTHENTICATED`。外键检查结果为 0 条违规记录，原有申请流程继续正常运行。
 

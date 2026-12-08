@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block body %}
+    <form class="card narrow stack" method="post" action="/actions/save">
+        {{ token(job.id if job else None) }}
+        <h1>{{'修改岗位' if job else '发布岗位'}}</h1>
+        <p>以下各项均必填。提交后由管理员审核，审核通过后公开。</p>
+        {% if job %}
+            <input type="hidden" name="revision" value="{{ revision(job) }}">
+        {% endif %}
+        {% for key,label,n in [('title','岗位名称',50),('location','工作地点',100)] %}
+            <label>
+                {{ label }}
+                <input name="{{ key }}"
+                       maxlength="{{ n }}"
+                       value="{{ job[key] if job else '' }}"
+                       required>
+            </label>
+        {% endfor %}
+        <label>
+            工作内容
+            <textarea name="content" rows="4" maxlength="1000" required>{{job.content if job else ''}}</textarea>
+        </label>
+        <div class="fields">
+            <label>
+                报酬（元）
+                <input name="wage"
+                       type="number"
+                       min="0"
+                       max="99999.99"
+                       step=".01"
+                       required
+                       value="{{ job.wage_cents/100 if job else '' }}">
+            </label>
+            <label>
+                计薪方式
+                <select name="pay_unit">
+                    <option value="hour">按小时</option>
+                    <option value="day" {% if job and job.pay_unit=='day' %}selected{% endif %}>按天</option>
+                </select>
+            </label>
+            <label>
+                招聘人数
+                <input name="headcount"
+                       type="number"
+                       min="1"
+                       max="999"
+                       required
+                       value="{{ job.headcount if job else 1 }}">
+            </label>
+        </div>
+        {% for key,label in [('deadline','申请截止'),('starts_at','工作开始'),('ends_at','工作结束')] %}
+            <label>
+                {{ label }}（北京时间）
+                <input type="datetime-local"
+                       name="{{ key }}"
+                       required
+                       value="{{ job[key][:16]|replace(' ', 'T') if job else '' }}">
+            </label>
+        {% endfor %}
+        <button>提交审核</button>
+    </form>
+{% endblock %}

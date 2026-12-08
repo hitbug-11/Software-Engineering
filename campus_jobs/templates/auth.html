@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block body %}
+    <div class="welcome">
+        <section class="intro">
+            <small>CAMPUS JOBS</small>
+            <h1>
+                在校园里，
+                <br>
+                找到适合你的兼职。
+            </h1>
+            <p>浏览审核通过的岗位，按时间安排投递，随时查看申请进度。</p>
+        </section>
+        <form class="card stack" method="post">
+            {{ token() }}
+            <h2>{{'创建账号' if mode=='register' else '欢迎回来'}}</h2>
+            <label>
+                用户名
+                <input name="username"
+                       required
+                       autocomplete="username"
+                       pattern="[A-Za-z0-9_]{3,32}"
+                       placeholder="3 至 32 位字母、数字或下划线">
+            </label>
+            <label>
+                密码
+                <input name="password"
+                       type="password"
+                       minlength="8"
+                       maxlength="64"
+                       required
+                       autocomplete="{{'new-password' if mode=='register' else 'current-password'}}"
+                       placeholder="8 至 64 个字符">
+            </label>
+            {% if mode=="register" %}
+                <label>
+                    身份
+                    <select name="role">
+                        <option value="student">学生</option>
+                        <option value="employer">招聘方</option>
+                    </select>
+                </label>
+                <button>注册</button>
+                <a href="/auth/login">已有账号，去登录</a>
+            {% else %}
+                <button>登录</button>
+                <a href="/auth/register">注册学生或招聘方账号</a>
+            {% endif %}
+        </form>
+    </div>
+{% endblock %}

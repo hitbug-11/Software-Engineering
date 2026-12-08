@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block body %}
+    <section class="hero">
+        <small>CAMPUS JOBS　 /　 {{ labels[role] }}</small>
+        <h1>{{ dict(student='岗位大厅',employer='我的岗位',admin='岗位审核')[role] }}</h1>
+        <p>{{ dict(student='按地点和计薪方式筛选，找到与课表合拍的工作。',employer='维护岗位信息，查看审核反馈和录用进度。',admin='核对发布者、工作安排和报酬，处理待审核岗位。')[role] }}</p>
+    </section>
+    <form class="filters card">
+        <label>
+            岗位名称
+            <input name="title" placeholder="搜索岗位" value="{{ filters.title }}">
+        </label>
+        <label>
+            工作地点
+            <input name="location" placeholder="如图书馆" value="{{ filters.location }}">
+        </label>
+        <label>
+            计薪方式
+            <select name="pay_unit">
+                <option value="">全部</option>
+                {% for k in ['hour','day'] %}
+                    <option value="{{ k }}" {% if filters.pay_unit==k %}selected{% endif %}>按{{ labels[k] }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            岗位编号
+            <input name="id"
+                   inputmode="numeric"
+                   placeholder="全部"
+                   value="{{ filters.id }}">
+        </label>
+        {% if role=="admin" %}
+            <label>
+                审核状态
+                <select name="status">
+                    <option value="">全部</option>
+                    {% for k in ['pending_review','approved','rejected','closed'] %}
+                        <option value="{{ k }}"
+                                {% if filters.status==k %}selected{% endif %}>{{'已驳回' if k=='rejected' else labels[k]}}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        {% endif %}
+        <button>筛选</button>
+        <a href="/">重置</a>
+    </form>
+    <div class="row">
+        <h2>岗位列表</h2>
+        {% if role=="employer" %}
+            <a class="btn" href="/publish">＋ 发布岗位</a>
+        {% endif %}
+    </div>
+    <div class="grid">
+        {% for j in jobs %}
+            <article class="card job">
+                <div class="row">
+                    {{ status(j) }}<small>#{{ j.id }}</small>
+                </div>
+                <h2>
+                    <a href="/jobs/{{ j.id }}">{{ j.title }}</a>
+                </h2>
+                <p>{{ j.owner }} · {{ j.location }}</p>
+                <strong class="pay">{{ '%.2f'|format(j.wage_cents/100) }} 元 / {{ labels[j.pay_unit] }}</strong>
+                <p>已录用 {{ j.hired }} / {{ j.headcount }} 人</p>
+                <div class="row bottom">
+                    <small>{{ j.deadline[:16] }} 截止</small>
+                    <a href="/jobs/{{ j.id }}">查看详情 →</a>
+                </div>
+            </article>
+        {% else %}
+            <p class="empty">没有符合条件的岗位。</p>
+        {% endfor %}
+    </div>
+    <nav>
+        {% if page>1 %}
+            <a href="{{ url_for('index',page=page-1,**filters) }}">上一页</a>
+        {% endif %}
+        {% if more %}
+            <a href="{{ url_for('index',page=page+1,**filters) }}">下一页</a>
+        {% endif %}
+    </nav>
+{% endblock %}

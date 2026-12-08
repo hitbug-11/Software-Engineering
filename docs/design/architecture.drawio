@@ -1,0 +1,121 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mxfile host="Electron" agent="draw.io" version="32.6.10" type="device">
+  <diagram name="系统结构图" id="architecture">
+    <mxGraphModel dx="1200" dy="1080" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1080" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="校园兼职信息管理平台系统结构" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;strokeColor=none;fontSize=36;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="15" width="1100" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="client" value="本地浏览器&#10;学生 · 招聘方 · 管理员" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;fillColor=#f4f4f4;" vertex="1" parent="1">
+          <mxGeometry x="230" y="100" width="740" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="presentation" value="表现层&#10;Flask 路由与模板页面&#10;接收请求、调用服务、显示结果" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;fillColor=#f4f4f4;" vertex="1" parent="1">
+          <mxGeometry x="80" y="285" width="1040" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="business" value="业务逻辑层" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;verticalAlign=top;spacingTop=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="510" width="1040" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="user" value="用户模块&#10;FR-01、02、09" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;fontSize=25;" vertex="1" parent="1">
+          <mxGeometry x="105" y="580" width="210" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="job" value="岗位模块&#10;FR-03、05、09" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;fontSize=25;" vertex="1" parent="1">
+          <mxGeometry x="365" y="580" width="210" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="app" value="申请模块&#10;FR-06、07、08" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;fontSize=25;" vertex="1" parent="1">
+          <mxGeometry x="625" y="580" width="210" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="admin" value="审核与管理&#10;FR-04、09" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;fontSize=25;" vertex="1" parent="1">
+          <mxGeometry x="885" y="580" width="210" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="data" value="数据访问层&#10;用户、岗位、申请、审核记录、日志的读写与事务" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;fillColor=#f4f4f4;" vertex="1" parent="1">
+          <mxGeometry x="80" y="795" width="1040" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="SQLite 本地数据库文件" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;" vertex="1" parent="1">
+          <mxGeometry x="250" y="985" width="700" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="HTTP 请求" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="client" target="presentation">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="业务接口调用" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="presentation" target="business">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="通过数据访问接口读写" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="business" target="data">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="持久化" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;" edge="1" parent="1" source="data" target="db">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="模块依赖图" id="dependencies">
+    <mxGraphModel dx="1200" dy="1080" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1080" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="校园兼职信息管理平台模块依赖" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;strokeColor=none;fontSize=36;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="15" width="1100" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="scope" value="业务逻辑层" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;verticalAlign=top;spacingTop=18;align=left;spacingLeft=20;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="105" width="1100" height="680" as="geometry"/>
+        </mxCell>
+        <mxCell id="admin" value="审核与管理模块" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="90" y="200" width="330" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="app" value="申请模块" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="780" y="200" width="330" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="job" value="岗位模块" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="435" y="425" width="330" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="user" value="用户模块" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;" vertex="1" parent="1">
+          <mxGeometry x="435" y="650" width="330" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="a-j" value="审核、关闭" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;dashed=1;dashPattern=7 5;exitX=0.8;exitY=1;entryX=0.2;entryY=0;" edge="1" parent="1" source="admin" target="job">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="354" y="370"/>
+              <mxPoint x="501" y="370"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p-j" value="岗位信息" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;dashed=1;dashPattern=7 5;exitX=0.2;exitY=1;entryX=0.8;entryY=0;" edge="1" parent="1" source="app" target="job">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="846" y="370"/>
+              <mxPoint x="699" y="370"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a-u" value="账号停用" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;dashed=1;dashPattern=7 5;exitX=0.2;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="admin" target="user">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="156" y="700"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p-u" value="申请资料" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;dashed=1;dashPattern=7 5;exitX=0.8;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="app" target="user">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1044" y="700"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="j-u" value="身份与账号校验" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;dashed=1;dashPattern=7 5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="job" target="user">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="data" value="数据访问层&#10;各模块的数据访问接口与共享事务上下文" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;fillColor=#f4f4f4;" vertex="1" parent="1">
+          <mxGeometry x="150" y="900" width="900" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="common" value="四个模块均依赖" style="endArrow=open;endFill=0;startArrow=none;html=0;rounded=0;fontFamily=PingFang SC;fontSize=25;fontColor=#000000;labelBackgroundColor=#ffffff;strokeColor=#000000;strokeWidth=2;dashed=1;dashPattern=7 5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="scope" target="data">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="note" value="虚线箭头：调用方 → 被依赖模块（非业务执行顺序）" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;align=center;verticalAlign=middle;fontFamily=PingFang SC;fontSize=29;fontColor=#000000;strokeColor=#000000;strokeWidth=2;html=0;strokeColor=none;fontSize=25;" vertex="1" parent="1">
+          <mxGeometry x="60" y="1025" width="1080" height="45" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

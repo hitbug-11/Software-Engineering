@@ -1,0 +1,3 @@
+include .coveragerc requirements-dev.txt CONTRIBUTING.md SECURITY.md CHANGELOG.md
+recursive-include scripts *.py
+recursive-include docs *.md *.py *.png *.txt *.drawio *.json
