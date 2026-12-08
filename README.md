@@ -3,7 +3,7 @@
 《软件工程实验》课程项目，个人完成。沿用实验一建立的 Git 仓库。
 实验六依据实验五详细设计，实现可独立运行的**申请管理核心模块**：
 提交申请、撤回申请、招聘方录用或拒绝、按当前用户查询申请。
-实验七通过两个独立本地克隆模拟两名成员协作，新增会话撤销与可申请岗位查询，
+实验七通过两个独立本地克隆开展分角色协作，新增会话撤销与可申请岗位查询，
 保留 `main`、`dev` 和两个 `feature/*` 分支以及真实的冲突解决合并提交。
 
 ## 快速运行
@@ -133,8 +133,8 @@ Demo completed; temporary database removed on exit.
 ## 实验七协作与新增接口
 
 协作规范见 [CONTRIBUTING.md](CONTRIBUTING.md)，实际分工、检查与冲突处理记录见
-[COLLABORATION.md](COLLABORATION.md)。模拟成员使用明确标记的 Git 作者名，
-通过同一个真实 GitHub 账号推送；没有将模拟检查描述为真实成员审批。
+[COLLABORATION.md](COLLABORATION.md)。由本人分别承担开发角色 A、开发角色 B
+及集成负责人的工作，通过同一 GitHub 账号完成分支推送和集成发布。
 
 - `SessionStore.revoke(token)` 撤销单个会话；首次成功返回 `True`，重复或无效令牌
   返回 `False`。后续业务请求无法使用该令牌，不影响同一用户的其他会话；
