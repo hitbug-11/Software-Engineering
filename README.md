@@ -1,6 +1,6 @@
 # 校园兼职信息管理平台
 
-《软件工程实验》课程项目，个人完成。沿用实验一建立的 Git 仓库。
+《软件工程实验》课程项目。沿用实验一建立的 Git 仓库。
 实验六依据实验五详细设计，实现可独立运行的**申请管理核心模块**：
 提交申请、撤回申请、招聘方录用或拒绝、按当前用户查询申请。
 实验七通过两个独立本地克隆开展分角色协作，新增会话撤销与可申请岗位查询，
@@ -133,8 +133,8 @@ Demo completed; temporary database removed on exit.
 ## 实验七协作与新增接口
 
 协作规范见 [CONTRIBUTING.md](CONTRIBUTING.md)，实际分工、检查与冲突处理记录见
-[COLLABORATION.md](COLLABORATION.md)。由本人分别承担开发角色 A、开发角色 B
-及集成负责人的工作，通过同一 GitHub 账号完成分支推送和集成发布。
+[COLLABORATION.md](COLLABORATION.md)。实验按开发角色 A、开发角色 B
+及集成负责人三个角色划分工作，通过同一 GitHub 账号完成分支推送和集成发布。
 
 - `SessionStore.revoke(token)` 撤销单个会话；首次成功返回 `True`，重复或无效令牌
   返回 `False`。后续业务请求无法使用该令牌，不影响同一用户的其他会话；
