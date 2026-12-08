@@ -1,0 +1,22 @@
+# 文档索引
+
+| 阅读目的 | 文档 |
+| --- | --- |
+| 安装和快速体验 | [项目首页](../README.md) |
+| 操作、备份、恢复与答辩演示 | [使用指南](guide.md) |
+| 需求范围和验收条件 | [需求说明](requirements.md) |
+| 设计、接口和 draw.io 源文件 | [系统设计](design/README.md) |
+| 测试证据、页面截图与复测命令 | [版本验收](lab10/README.md) |
+| 提交代码与报告问题 | [贡献指南](../CONTRIBUTING.md)、[安全说明](../SECURITY.md) |
+
+## 课程历史资料
+
+下列文件记录当时的实现与运行环境。历史路径和覆盖率按对应提交解释。当前安装方式以首页为准。
+
+- [实验一入门程序](lab1/hello.py)
+- [旧版项目说明](archive/README.md)、[分支协作记录](archive/COLLABORATION.md)、[原协作规范](archive/CONTRIBUTING.md)
+- [实验七冲突记录](lab7/conflict.txt)
+- [实验八单元测试](lab8/TEST_REPORT.md)
+- [实验九集成测试](lab9/TEST_REPORT.md)
+
+含个人学籍信息的课程报告和原始规格说明书由提交者本地保管。

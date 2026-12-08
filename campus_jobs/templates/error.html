@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+    <section class="card narrow">
+        <h1>操作未完成</h1>
+        <p role="alert">{{ message }}</p>
+        <p>可使用浏览器返回上一页核对输入，或刷新后重试。</p>
+        <a href="/">返回首页</a>
+    {% if g.user %}　<a href="/profile">完善资料</a>
+{% endif %}
+</section>
+{% endblock %}

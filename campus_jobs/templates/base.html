@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>{% block title %}校园兼职{% endblock %} · 校园职集</title>
+        <link rel="stylesheet" href="/static/site.css">
+    </head>
+    <body>
+        {% macro token(id=None) %}
+            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+            {% if id %}
+                <input type="hidden" name="id" value="{{ id }}">
+            {% endif %}
+        {% endmacro %}
+        {% macro reason(label) %}
+            <label>
+                {{ label }}（必填）
+                <input name="reason" required maxlength="500">
+            </label>
+        {% endmacro %}
+        {% macro status(j) %}
+            <span class="tag {{ j.status }}">{{'已驳回' if j.status=='rejected' else ('已截止' if j.status=='approved' and j.deadline<=g.now else ('已招满' if j.status=='approved' and j.hired>=j.headcount else ('招聘中' if j.status=='approved' else labels[j.status])))}}</span>
+        {% endmacro %}
+        {% set role = g.user.role if g.user else '' %}
+        <header>
+            <div class="wrap bar">
+                <a class="brand" href="/">
+                    <span>职</span>校园职集</a>
+                {% if g.user %}
+                    <nav>
+                        {% for link,title in ([('/','岗位大厅'),('/applications','我的申请')] if role=='student' else ([('/','我的岗位'),('/publish','发布岗位'),('/applications','申请处理')] if role=='employer' else [('/','岗位审核'),('/accounts','账号管理'),('/audit','操作日志')])) %}
+                            <a href="{{ link }}"
+                               {% if request.path==link %}aria-current="page"{% endif %}>{{ title }}</a>
+                        {% endfor %}
+                    </nav>
+                    <a href="/profile">{{ g.user.display_name or g.user.username }} · {{ labels[role] }}</a>
+                    <form method="post" action="/logout">
+                        {{ token() }}
+                        <button class="plain">退出</button>
+                    </form>
+                {% endif %}
+            </div>
+        </header>
+        <main class="wrap">
+            {% for msg in get_flashed_messages() %}
+                <p role="status" class="notice">{{ msg }}</p>
+            {% endfor %}
+            {% block body %}{% endblock %}
+        </main>
+        <footer class="wrap">
+            校园职集　 /　 校园兼职信息管理平台　 ·　 时间均为北京时间
+        </footer>
+    </body>
+</html>

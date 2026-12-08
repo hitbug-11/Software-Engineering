@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "campus-jobs-local"
+version = "1.0.0"
+description = "校园兼职信息管理平台"
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["Flask>=3.1,<4", "tzdata; sys_platform == 'win32'"]
+
+[project.scripts]
+campus-jobs = "campus_jobs.cli:main"
+
+[project.optional-dependencies]
+dev = ["coverage>=7.6", "ruff>=0.9", "build>=1"]
+
+[tool.setuptools.packages.find]
+include = ["campus_jobs*"]
+
+[tool.setuptools.package-data]
+campus_jobs = ["schema.sql", "templates/*.html", "static/*"]
+
+[project.urls]
+Repository = "https://github.com/hitbug-11/Software-Engineering"
+Issues = "https://github.com/hitbug-11/Software-Engineering/issues"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
