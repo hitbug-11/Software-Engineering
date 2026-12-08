@@ -3,6 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from . import FEATURES
 from .applications import current_time
 from .bootstrap import build_service, seed_demo_data
 from .database import Database
@@ -12,6 +13,7 @@ from .users import SessionStore
 
 def main() -> None:
     """Exercise real SQLite storage without altering any existing database."""
+    print("features: " + ", ".join(FEATURES))
     with TemporaryDirectory(prefix="campus-jobs-") as directory:
         database = Database(Path(directory) / "demo.sqlite3")
         database.initialize()
