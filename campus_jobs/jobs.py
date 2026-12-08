@@ -1,6 +1,8 @@
 """Read-only job-module interface required by application processing."""
 
 import sqlite3
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from .models import BusinessError, JobContext
 from .repository import Repository
@@ -21,3 +23,22 @@ class JobService:
         if job is None:
             raise BusinessError("JOB_NOT_FOUND", "岗位不存在")
         return job
+
+    def list_available_jobs(
+        self, tx: sqlite3.Connection, now: datetime, *, limit: int = 20
+    ) -> list[JobContext]:
+        """Read eligible job contexts using a trusted server clock.
+
+        Results are a snapshot, not a reservation. Submission must recheck
+        availability inside its own write transaction.
+        """
+        if (
+            not isinstance(now, datetime) or now.tzinfo is None
+            or now.utcoffset() is None
+            or type(limit) is not int or not 1 <= limit <= 100
+        ):
+            raise BusinessError("INVALID_INPUT", "时间或查询数量不合法")
+        timestamp = now.astimezone(ZoneInfo("Asia/Shanghai")).strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+        return self.repository.list_available_jobs(tx, timestamp, limit)
