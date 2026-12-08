@@ -1,0 +1,142 @@
+test_id_above_sqlite_max_is_rejected (tests.test_integer_boundaries.IntegerBoundaryTests.test_id_above_sqlite_max_is_rejected)
+The first unbindable positive integer is an input error. ... 
+  test_id_above_sqlite_max_is_rejected (tests.test_integer_boundaries.IntegerBoundaryTests.test_id_above_sqlite_max_is_rejected) (operation=0)
+The first unbindable positive integer is an input error. ... ERROR
+  test_id_above_sqlite_max_is_rejected (tests.test_integer_boundaries.IntegerBoundaryTests.test_id_above_sqlite_max_is_rejected) (operation=1)
+The first unbindable positive integer is an input error. ... ERROR
+  test_id_above_sqlite_max_is_rejected (tests.test_integer_boundaries.IntegerBoundaryTests.test_id_above_sqlite_max_is_rejected) (operation=2)
+The first unbindable positive integer is an input error. ... ERROR
+test_id_above_sqlite_max_is_rejected (tests.test_integer_boundaries.IntegerBoundaryTests.test_id_above_sqlite_max_is_rejected)
+The first unbindable positive integer is an input error. ... FAIL
+test_offset_above_sqlite_max_is_rejected (tests.test_integer_boundaries.IntegerBoundaryTests.test_offset_above_sqlite_max_is_rejected)
+Pagination must validate the storage upper bound, not just sign. ... ERROR
+test_pagination_lower_and_upper_limits (tests.test_integer_boundaries.IntegerBoundaryTests.test_pagination_lower_and_upper_limits)
+Check both valid endpoints and neighboring invalid values. ... ok
+test_sqlite_max_remains_a_valid_boundary (tests.test_integer_boundaries.IntegerBoundaryTests.test_sqlite_max_remains_a_valid_boundary)
+The largest bindable ID is absent, rather than invalid. ... ok
+
+======================================================================
+ERROR: test_id_above_sqlite_max_is_rejected (tests.test_integer_boundaries.IntegerBoundaryTests.test_id_above_sqlite_max_is_rejected) (operation=0)
+The first unbindable positive integer is an input error.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integer_boundaries.py", line 48, in test_id_above_sqlite_max_is_rejected
+    self.assert_business_error("INVALID_INPUT", operation)
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integer_boundaries.py", line 33, in assert_business_error
+    operation()
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integer_boundaries.py", line 40, in <lambda>
+    lambda: self.service.submit_application(self.token, too_large),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 139, in submit_application
+    return self._execute(
+           ^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 86, in _execute
+    result = operation(tx, actor, self._now())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 111, in submit
+    job = self.jobs.read_job_context(job_id, tx)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/jobs.py", line 22, in read_job_context
+    job = self.repository.read_job(tx, job_id)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/repository.py", line 32, in read_job
+    row = tx.execute(
+          ^^^^^^^^^^^
+OverflowError: Python int too large to convert to SQLite INTEGER
+
+======================================================================
+ERROR: test_id_above_sqlite_max_is_rejected (tests.test_integer_boundaries.IntegerBoundaryTests.test_id_above_sqlite_max_is_rejected) (operation=1)
+The first unbindable positive integer is an input error.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integer_boundaries.py", line 48, in test_id_above_sqlite_max_is_rejected
+    self.assert_business_error("INVALID_INPUT", operation)
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integer_boundaries.py", line 33, in assert_business_error
+    operation()
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integer_boundaries.py", line 41, in <lambda>
+    lambda: self.service.withdraw_application(self.token, too_large),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 178, in withdraw_application
+    return self._execute(
+           ^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 86, in _execute
+    result = operation(tx, actor, self._now())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 157, in withdraw
+    application = self._read_application(tx, application_id)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 147, in _read_application
+    application = self.repository.read_application(tx, application_id)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/repository.py", line 42, in read_application
+    return _application(tx.execute(
+                        ^^^^^^^^^^^
+OverflowError: Python int too large to convert to SQLite INTEGER
+
+======================================================================
+ERROR: test_id_above_sqlite_max_is_rejected (tests.test_integer_boundaries.IntegerBoundaryTests.test_id_above_sqlite_max_is_rejected) (operation=2)
+The first unbindable positive integer is an input error.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integer_boundaries.py", line 48, in test_id_above_sqlite_max_is_rejected
+    self.assert_business_error("INVALID_INPUT", operation)
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integer_boundaries.py", line 33, in assert_business_error
+    operation()
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integer_boundaries.py", line 42, in <lambda>
+    lambda: self.service.decide_application(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 218, in decide_application
+    return self._execute(
+           ^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 86, in _execute
+    result = operation(tx, actor, self._now())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 189, in decide
+    application = self._read_application(tx, application_id)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 147, in _read_application
+    application = self.repository.read_application(tx, application_id)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/repository.py", line 42, in read_application
+    return _application(tx.execute(
+                        ^^^^^^^^^^^
+OverflowError: Python int too large to convert to SQLite INTEGER
+
+======================================================================
+ERROR: test_offset_above_sqlite_max_is_rejected (tests.test_integer_boundaries.IntegerBoundaryTests.test_offset_above_sqlite_max_is_rejected)
+Pagination must validate the storage upper bound, not just sign.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integer_boundaries.py", line 60, in test_offset_above_sqlite_max_is_rejected
+    self.assert_business_error("INVALID_INPUT", lambda: (
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integer_boundaries.py", line 33, in assert_business_error
+    operation()
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integer_boundaries.py", line 61, in <lambda>
+    self.service.query_applications(self.token, offset=2 ** 63)
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 237, in query_applications
+    return self._execute(
+           ^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 86, in _execute
+    result = operation(tx, actor, self._now())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 235, in query
+    return self.repository.list_applications(tx, actor, limit, offset)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/repository.py", line 124, in list_applications
+    rows = tx.execute(
+           ^^^^^^^^^^^
+OverflowError: Python int too large to convert to SQLite INTEGER
+
+======================================================================
+FAIL: test_id_above_sqlite_max_is_rejected (tests.test_integer_boundaries.IntegerBoundaryTests.test_id_above_sqlite_max_is_rejected)
+The first unbindable positive integer is an input error.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integer_boundaries.py", line 53, in test_id_above_sqlite_max_is_rejected
+    self.assertEqual(3, tx.execute(
+AssertionError: 3 != 0
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.020s
+
+FAILED (failures=1, errors=4)
