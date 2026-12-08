@@ -1,0 +1,25 @@
+test_invalid_seed_clock_writes_nothing (tests.test_integration.ClockIntegrationTests.test_invalid_seed_clock_writes_nothing)
+IT03: reject undefined time conventions before the first write. ... ok
+test_utc_seed_persists_business_timezone (tests.test_integration.ClockIntegrationTests.test_utc_seed_persists_business_timezone)
+IT01: equal instants seed equal business timestamps. ... ok
+test_utc_seed_preserves_deadline_across_interfaces (tests.test_integration.ClockIntegrationTests.test_utc_seed_preserves_deadline_across_interfaces)
+IT02: at +20h, listing and submission still have four hours. ... ok
+test_application_lifecycle_updates_both_readers (tests.test_integration.WorkflowIntegrationTests.test_application_lifecycle_updates_both_readers)
+IT04: submit, query, withdraw, restore and accept one record. ... ok
+test_audit_failure_rolls_back_acceptance_and_allows_retry (tests.test_integration.WorkflowIntegrationTests.test_audit_failure_rolls_back_acceptance_and_allows_retry)
+IT07: real SQL failure rolls back state before failure auditing. ... ok
+test_identity_changes_reach_existing_services (tests.test_integration.WorkflowIntegrationTests.test_identity_changes_reach_existing_services)
+IT06: ownership, persisted disablement and single-token revoke. ... ok
+test_job_closure_blocks_new_but_keeps_pending_decisions (tests.test_integration.WorkflowIntegrationTests.test_job_closure_blocks_new_but_keeps_pending_decisions)
+IT09: job state updates propagate without losing old work. ... ok
+test_rejection_persists_across_service_reconstruction (tests.test_integration.WorkflowIntegrationTests.test_rejection_persists_across_service_reconstruction)
+IT10: database-backed decisions survive rebuilding services. ... ok
+test_stale_listing_does_not_reserve_quota (tests.test_integration.WorkflowIntegrationTests.test_stale_listing_does_not_reserve_quota)
+IT05: revalidate a listing after another service fills the job. ... ok
+test_two_services_compete_for_one_remaining_place (tests.test_integration.WorkflowIntegrationTests.test_two_services_compete_for_one_remaining_place)
+IT08: independent connections cannot over-allocate one place. ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.045s
+
+OK
