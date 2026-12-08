@@ -42,6 +42,7 @@ python3 -m compileall -q campus_jobs tests
 | `tests/test_jobs.py` | 实验七新增的 5 项岗位查询测试 |
 | `tests/test_application_unit.py` | 实验八新增的 20 项依赖隔离单元测试 |
 | `tests/test_integer_boundaries.py` | 实验八新增的 4 项整数边界与分页回归测试 |
+| `tests/test_integration.py` | 实验九新增的 10 项真实模块交互、事务与时区回归测试 |
 
 调用关系：入口 → ApplicationService → UserService / JobService → Repository → SQLite。
 ApplicationService 同时通过 Repository 访问申请记录，通过 AuditRepository 写日志。
@@ -100,7 +101,7 @@ Python 实现将设计文档中的驼峰命名转换为 `snake_case`，业务含
 
 ## 验证结果
 
-53 项自动化测试全部通过（实验六 21 项、实验七 8 项、实验八 24 项）；
+63 项自动化测试全部通过（实验六 21 项、实验七 8 项、实验八 24 项、实验九 10 项）；
 统计单位为测试方法，subTest 参数子用例不重复计数。覆盖：
 
 | 检查范围 | 关键断言 |
@@ -183,10 +184,32 @@ python3 -m venv .venv
 ```
 
 覆盖范围为 `campus_jobs` 包，排除命令行演示入口 `__main__.py`；未排除任何业务分支。
-当前 320 条可执行语句全部覆盖，61/62 条分支覆盖（98.39%）；
+实验八归档结果中，320 条可执行语句全部覆盖，61/62 条分支覆盖（98.39%）；
 coverage 文本表中的 `Cover` 为语句与分支的综合指标（99.74%），不是单独的语句覆盖率。
 申请核心模块的 131 条语句与 40 条分支均已覆盖。
 完整分析见 [实验八测试报告](docs/lab8/TEST_REPORT.md)，
 汇总页面见 [测试结果与修复对照](docs/lab8/summary.html)；
 `.venv/bin/python scripts/render_test_report.py` 可从已保存日志重新生成汇总页面。
 HTML 覆盖率报告在本地 `docs/lab8/htmlcov/index.html`，可由上列命令重新生成。
+
+
+## 实验九：集成测试与缺陷跟踪
+
+新增 10 项集成测试，使用真实服务、仓储和临时 SQLite 数据库，覆盖数据装载、
+岗位查询、申请生命周期、会话与权限、审计回滚、并发名额和跨连接持久化。
+发现并修复 [LAB9-01 / Issue #1](https://github.com/hitbug-11/Software-Engineering/issues/1)：
+UTC 数据装载未转换为北京时间，导致岗位提前 8 小时截止。现在入口先校验有效时区，
+再转换为 Asia/Shanghai 后写入。无时区或错误类型的初始化时间在任何写入前被拒绝。
+
+```bash
+.venv/bin/python -m unittest tests.test_integration -v
+.venv/bin/python -m docs.lab9.reproduce_timezone
+COVERAGE_FILE=/tmp/campus-jobs-lab9.coverage .venv/bin/python -m coverage run -m unittest discover -s tests -v
+COVERAGE_FILE=/tmp/campus-jobs-lab9.coverage .venv/bin/python -m coverage report
+```
+
+10 项集成测试与全套 63 项测试均通过。全套覆盖 323/323 条语句及 63/64 条分支，
+综合覆盖率 99.74%；单独运行集成测试的语句覆盖为 302/323（93.50%）。
+覆盖率范围与实验八相同，分母变化来自初始化时间校验和转换；实验八数据保留为历史结果。
+完整用例映射、执行过程、故障注入与真实缺陷的区别见
+[实验九测试报告](docs/lab9/TEST_REPORT.md)。本项目没有 HTTP/Web 接口，测试直接调用 Python 服务接口。

@@ -1,0 +1,3 @@
+python -m compileall -q campus_jobs tests: exit 0
+git diff --check: exit 0
+python -m campus_jobs: exit 0; see demo.txt
