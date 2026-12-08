@@ -34,6 +34,17 @@ class SessionStore:
         with self._lock:
             return self._sessions.get(token)
 
+    def revoke(self, token: str) -> bool:
+        """Revoke one session; retries and unknown tokens safely return False.
+
+        This affects subsequent identity resolution, not an operation that
+        already resolved its actor. Other sessions for the user stay valid.
+        """
+        if not isinstance(token, str):
+            return False
+        with self._lock:
+            return self._sessions.pop(token, None) is not None
+
 
 class UserService:
     """Re-read account status on every protected operation."""

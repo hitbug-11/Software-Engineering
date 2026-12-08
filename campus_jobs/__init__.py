@@ -1,3 +1,3 @@
 """Campus part-time jobs: the independently runnable application module."""
 
-FEATURES = ("applications",)
+FEATURES = ("applications", "session-revocation")
