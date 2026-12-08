@@ -8,7 +8,8 @@
 
 ## 快速运行
 
-需要 Python 3.10 或以上，使用 Python 标准库，无需安装第三方包。
+运行程序和 unittest 测试需要 Python 3.10 或以上，仅使用 Python 标准库。
+实验八的覆盖率统计另需安装 requirements-dev.txt 中的测试工具。
 本次验证环境为 macOS、Python 3.12.14。系统需具备 Asia/Shanghai 时区数据
 （macOS 自带；缺少系统时区数据库的平台需补充 IANA 时区数据）。
 在仓库根目录运行：
@@ -39,6 +40,8 @@ python3 -m compileall -q campus_jobs tests
 | `tests/test_applications.py` | 实验六的 21 项自动化测试，含边界和并发场景 |
 | `tests/test_sessions.py` | 实验七新增的 3 项会话撤销测试 |
 | `tests/test_jobs.py` | 实验七新增的 5 项岗位查询测试 |
+| `tests/test_application_unit.py` | 实验八新增的 20 项依赖隔离单元测试 |
+| `tests/test_integer_boundaries.py` | 实验八新增的 4 项整数边界与分页回归测试 |
 
 调用关系：入口 → ApplicationService → UserService / JobService → Repository → SQLite。
 ApplicationService 同时通过 Repository 访问申请记录，通过 AuditRepository 写日志。
@@ -87,6 +90,9 @@ Python 实现将设计文档中的驼峰命名转换为 `snake_case`，业务含
 - 时间使用服务端时钟，统一为 Asia/Shanghai 的 `YYYY-MM-DD HH:MM:SS`。
   时钟可以注入，便于精确验证截止时间边界。
 
+记录 ID 的有效范围为 `1..2**63-1`，分页 offset 的有效范围为 `0..2**63-1`；
+越界、布尔值或错误类型统一返回 `INVALID_INPUT`，避免 SQLite 整数绑定溢出。
+
 主要错误码：`NOT_AUTHENTICATED`、`ACCOUNT_DISABLED`、`FORBIDDEN`、
 `PROFILE_INCOMPLETE`、`JOB_NOT_FOUND`、`APPLICATION_NOT_FOUND`、
 `JOB_UNAVAILABLE`、`DUPLICATE_APPLICATION`、`REAPPLICATION_FORBIDDEN`、
@@ -94,7 +100,8 @@ Python 实现将设计文档中的驼峰命名转换为 `snake_case`，业务含
 
 ## 验证结果
 
-29 项自动化测试全部通过（原有 21 项加实验七新增 8 项）；部分测试包含多个参数子用例。覆盖：
+53 项自动化测试全部通过（实验六 21 项、实验七 8 项、实验八 24 项）；
+统计单位为测试方法，subTest 参数子用例不重复计数。覆盖：
 
 | 检查范围 | 关键断言 |
 | --- | --- |
@@ -159,3 +166,25 @@ SQLite 通过串行写事务保证此单机实验的一致性，不代表已完�
 参考规范：[PEP 8](https://peps.python.org/pep-0008/)、
 [PEP 257](https://peps.python.org/pep-0257/)、
 [SQLite Transactions](https://www.sqlite.org/lang_transaction.html)。
+
+## 实验八：单元测试与覆盖率
+
+新增 20 项依赖隔离单元测试与 4 项数据库边界回归测试；修复超出 SQLite 有符号
+64 位整数范围的 ID、offset 泄漏 `OverflowError` 且未记失败审计的问题。
+测试先于修复提交，失败与通过的原始记录分别见
+[Red 阶段](docs/lab8/tdd-red.txt)、[Green 阶段](docs/lab8/tdd-green.txt)。
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m coverage run -m unittest discover -s tests -v
+.venv/bin/python -m coverage report
+.venv/bin/python -m coverage html
+```
+
+覆盖范围为 `campus_jobs` 包，排除命令行演示入口 `__main__.py`；未排除任何业务分支。
+当前 320 条可执行语句全部覆盖，61/62 条分支覆盖（98.39%）；
+coverage 文本表中的 `Cover` 为语句与分支的综合指标（99.74%），不是单独的语句覆盖率。
+申请核心模块的 131 条语句与 40 条分支均已覆盖。
+完整分析见 [实验八测试报告](docs/lab8/TEST_REPORT.md)，
+HTML 覆盖率报告在本地 `docs/lab8/htmlcov/index.html`，可由上列命令重新生成。
