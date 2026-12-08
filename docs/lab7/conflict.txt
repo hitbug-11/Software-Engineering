@@ -1,0 +1,17 @@
+实际合并输出和解决前文件内容（实验七人为设置的同一行并行修改）：
+Auto-merging campus_jobs/__init__.py
+CONFLICT (content): Merge conflict in campus_jobs/__init__.py
+Automatic merge failed; fix conflicts and then commit the result.
+
+"""Campus part-time jobs: the independently runnable application module."""
+
+<<<<<<< HEAD
+FEATURES = ("applications", "session-revocation")
+=======
+FEATURES = ("applications", "available-jobs")
+>>>>>>> origin/feature/job-query
+
+解决后：
+"""Campus part-time jobs: the independently runnable application module."""
+
+FEATURES = ("applications", "session-revocation", "available-jobs")

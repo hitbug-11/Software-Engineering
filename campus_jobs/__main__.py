@@ -61,6 +61,14 @@ def main() -> None:
         own = service.query_applications(tokens[1])
         print(f"student one query: {len(own)} record, {own[0].status.value}")
         with database.transaction(write=False) as tx:
+            available = service.jobs.list_available_jobs(tx, current_time())
+        print("available jobs after acceptance: "
+              f"{[job.id for job in available]}")
+        print(f"revoke student session: {sessions.revoke(tokens[1])}")
+        expected_error("revoked session", lambda: service.query_applications(
+            tokens[1]
+        ))
+        with database.transaction(write=False) as tx:
             for row in tx.execute(
                 "SELECT result, COUNT(*) AS n FROM audit_logs "
                 "GROUP BY result ORDER BY result"
