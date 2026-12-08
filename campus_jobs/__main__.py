@@ -3,6 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from . import FEATURES
 from .applications import current_time
 from .bootstrap import build_service, seed_demo_data
 from .database import Database
@@ -12,6 +13,7 @@ from .users import SessionStore
 
 def main() -> None:
     """Exercise real SQLite storage without altering any existing database."""
+    print("features: " + ", ".join(FEATURES))
     with TemporaryDirectory(prefix="campus-jobs-") as directory:
         database = Database(Path(directory) / "demo.sqlite3")
         database.initialize()
@@ -58,6 +60,14 @@ def main() -> None:
         print(f"reject second: {second.status.value}")
         own = service.query_applications(tokens[1])
         print(f"student one query: {len(own)} record, {own[0].status.value}")
+        with database.transaction(write=False) as tx:
+            available = service.jobs.list_available_jobs(tx, current_time())
+        print("available jobs after acceptance: "
+              f"{[job.id for job in available]}")
+        print(f"revoke student session: {sessions.revoke(tokens[1])}")
+        expected_error("revoked session", lambda: service.query_applications(
+            tokens[1]
+        ))
         with database.transaction(write=False) as tx:
             for row in tx.execute(
                 "SELECT result, COUNT(*) AS n FROM audit_logs "

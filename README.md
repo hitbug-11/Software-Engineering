@@ -3,6 +3,8 @@
 《软件工程实验》课程项目，个人完成。沿用实验一建立的 Git 仓库。
 实验六依据实验五详细设计，实现可独立运行的**申请管理核心模块**：
 提交申请、撤回申请、招聘方录用或拒绝、按当前用户查询申请。
+实验七通过两个独立本地克隆模拟两名成员协作，新增会话撤销与可申请岗位查询，
+保留 `main`、`dev` 和两个 `feature/*` 分支以及真实的冲突解决合并提交。
 
 ## 快速运行
 
@@ -34,7 +36,9 @@ python3 -m compileall -q campus_jobs tests
 | `campus_jobs/models.py` | 不可变数据对象、枚举、业务异常 |
 | `campus_jobs/bootstrap.py` | 依赖组装和虚构演示数据 |
 | `campus_jobs/schema.sql` | 沿用实验五的五张表与约束 |
-| `tests/test_applications.py` | 21 项自动化测试，含边界和并发场景 |
+| `tests/test_applications.py` | 实验六的 21 项自动化测试，含边界和并发场景 |
+| `tests/test_sessions.py` | 实验七新增的 3 项会话撤销测试 |
+| `tests/test_jobs.py` | 实验七新增的 5 项岗位查询测试 |
 
 调用关系：入口 → ApplicationService → UserService / JobService → Repository → SQLite。
 ApplicationService 同时通过 Repository 访问申请记录，通过 AuditRepository 写日志。
@@ -90,7 +94,7 @@ Python 实现将设计文档中的驼峰命名转换为 `snake_case`，业务含
 
 ## 验证结果
 
-21 项自动化测试全部通过；部分测试包含多个参数子用例。覆盖：
+29 项自动化测试全部通过（原有 21 项加实验七新增 8 项）；部分测试包含多个参数子用例。覆盖：
 
 | 检查范围 | 关键断言 |
 | --- | --- |
@@ -105,6 +109,7 @@ Python 实现将设计文档中的驼峰命名转换为 `snake_case`，业务含
 演示输出如下（不同运行的临时目录与令牌不输出）：
 
 ```text
+features: applications, session-revocation, available-jobs
 submit: id=1, status=pending
 duplicate: DUPLICATE_APPLICATION
 withdraw: withdrawn
@@ -116,11 +121,29 @@ accept first: accepted
 accept second: QUOTA_FULL
 reject second: rejected
 student one query: 1 record, accepted
-audit failure: 3
+available jobs after acceptance: [2]
+revoke student session: True
+revoked session: NOT_AUTHENTICATED
+audit failure: 4
 audit success: 7
 foreign key violations: 0
 Demo completed; temporary database removed on exit.
 ```
+
+## 实验七协作与新增接口
+
+协作规范见 [CONTRIBUTING.md](CONTRIBUTING.md)，实际分工、检查与冲突处理记录见
+[COLLABORATION.md](COLLABORATION.md)。模拟成员使用明确标记的 Git 作者名，
+通过同一个真实 GitHub 账号推送；没有将模拟检查描述为真实成员审批。
+
+- `SessionStore.revoke(token)` 撤销单个会话；首次成功返回 `True`，重复或无效令牌
+  返回 `False`。后续业务请求无法使用该令牌，不影响同一用户的其他会话；
+  不中断已经完成身份解析的在途操作。
+- `JobService.list_available_jobs(tx, now, limit=20)` 返回已审核通过、截止时间未到、
+  尚有录用名额的岗位上下文，按截止时间和 ID 排序。`now` 来自可信服务端且带时区，
+  `limit` 为 1 至 100 的整数。查询结果是快照，不预留名额，提交申请时仍须再次校验。
+- 两项新增能力已接入原命令行演示。查询未包含用户联系方式、口令等字段；
+  数据库结构保持实验五版本不变。
 
 ## 编码规范与实现范围
 

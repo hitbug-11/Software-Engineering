@@ -1,0 +1,19 @@
+features: applications, session-revocation, available-jobs
+submit: id=1, status=pending
+duplicate: DUPLICATE_APPLICATION
+withdraw: withdrawn
+repeat withdraw: withdrawn
+reapply: id=1, same_id=True
+second pending: id=2, no quota reserved
+other employer: FORBIDDEN
+accept first: accepted
+accept second: QUOTA_FULL
+reject second: rejected
+student one query: 1 record, accepted
+available jobs after acceptance: [2]
+revoke student session: True
+revoked session: NOT_AUTHENTICATED
+audit failure: 4
+audit success: 7
+foreign key violations: 0
+Demo completed; temporary database removed on exit.
