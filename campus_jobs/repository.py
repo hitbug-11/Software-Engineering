@@ -43,6 +43,19 @@ class Repository:
             "SELECT * FROM applications WHERE id = ?", (application_id,)
         ).fetchone())
 
+    def list_available_jobs(
+        self, tx: sqlite3.Connection, now: str, limit: int
+    ) -> list[JobContext]:
+        """Filter approved, unexpired jobs with remaining acceptance quota."""
+        rows = tx.execute(
+            "SELECT j.id, j.employer_id, j.status, j.deadline, j.headcount "
+            "FROM jobs j WHERE j.status = 'approved' AND j.deadline > ? "
+            "AND (SELECT COUNT(*) FROM applications a "
+            "WHERE a.job_id = j.id AND a.status = 'accepted') < j.headcount "
+            "ORDER BY j.deadline, j.id LIMIT ?", (now, limit),
+        ).fetchall()
+        return [JobContext(**dict(row)) for row in rows]
+
     def find_application(
         self, tx: sqlite3.Connection, student_id: int, job_id: int
     ) -> Application | None:
