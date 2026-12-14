@@ -1,0 +1,17 @@
+Name                          Stmts   Miss Branch BrPart   Cover   Missing
+--------------------------------------------------------------------------
+campus_jobs/__init__.py           1      0      0      0 100.00%
+campus_jobs/appeals.py           28      0      2      0 100.00%
+campus_jobs/applications.py     131      0     40      0 100.00%
+campus_jobs/bootstrap.py         20      0      2      0 100.00%
+campus_jobs/cli.py               99      5     30      3  93.80%   34, 36->40, 47-49, 199
+campus_jobs/database.py          40      0      2      1  97.62%   56->58
+campus_jobs/jobs.py              18      0      4      0 100.00%
+campus_jobs/listings.py          67      0     32      0 100.00%
+campus_jobs/management.py        89      2     14      0  98.06%   94-95
+campus_jobs/models.py            36      0      0      0 100.00%
+campus_jobs/repository.py        40      0      4      0 100.00%
+campus_jobs/users.py             49      0     16      0 100.00%
+campus_jobs/web.py              283     14     78      6  93.91%   86, 165-166, 205->207, 225, 240-241, 301, 367, 419-433
+--------------------------------------------------------------------------
+TOTAL                           901     21    224     10  97.07%

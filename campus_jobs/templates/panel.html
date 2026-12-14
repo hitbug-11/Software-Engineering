@@ -1,119 +1,120 @@
 {% extends "base.html" %}
+{% set titles = dict(profile='个人资料',applications=('我的申请' if g.user.role=='student' else '申请处理'),accounts='账号管理',audit='操作日志') %}
+{% block title %}{{ titles[section] }}{% endblock %}
 {% block body %}
-    <h1>{{ dict(profile='个人资料',applications=('我的申请' if role=='student' else '申请处理'),accounts='账号管理',audit='操作日志')[section] }}</h1>
     {% if section=="profile" %}
+        {% set form = form or {} %}
         <form class="card narrow stack" method="post" action="/actions/profile">
             {{ token() }}
+            <h1>个人资料</h1>
             <p>{{ g.user.username }} · {{ labels[role] }}　以下资料均必填</p>
-            <label>
-                姓名或单位名称
-                <input required
-                       name="display_name"
-                       maxlength="50"
-                       value="{{ g.user.display_name or '' }}">
+            {% if error %}<p class="warning" role="alert">{{ error }}</p>{% endif %}
+            {% if return_job %}<input type="hidden" name="return_job" value="{{ return_job }}">{% endif %}
+            <label>姓名或单位名称
+                <input required name="display_name" maxlength="50" value="{{ form.get('display_name',g.user.display_name or '') }}">
             </label>
-            <label>
-                联系方式
-                <input required
-                       name="contact"
-                       minlength="5"
-                       maxlength="50"
-                       value="{{ g.user.contact or '' }}">
+            <label>联系方式
+                <input required name="contact" minlength="5" maxlength="50" value="{{ form.get('contact',g.user.contact or '') }}">
             </label>
-            <button>保存资料</button>
+            <button>{{ '保存并返回岗位' if return_job else '保存资料' }}</button>
         </form>
-    {% elif section=="applications" %}
-        {% for a in rows %}
-            <article class="card">
-                <div class="row">
-                    <h2>
-                        <a href="/jobs/{{ a.job_id }}">{{ a.title }}</a>
-                    </h2>
-                    <span class="tag">{{ labels[a.status] }}</span>
-                </div>
-                <p>申请 #{{ a.id }} · {{ a.submitted_at }} 提交 · 岗位{{'已关闭' if a.job_status=='closed' else ('已截止' if a.deadline<=g.now else ('已招满' if a.hired>=a.headcount else '招聘中'))}} · 已录用 {{ a.hired }} / {{ a.headcount }} 人</p>
-                {% if a.processed_at %}
-                    <p>处理时间　{{ a.processed_at }}　{{ a.decision_reason or '' }}</p>
-                {% endif %}
-                {% if role=="employer" %}
-                    <p>申请人　{{ a.display_name }} · {{ a.contact }}</p>
-                {% endif %}
-                {% if a.status=="pending" %}
-                    {% if role=="student" %}
-                        <form method="post" action="/actions/withdraw">
-                            {{ token(a.id) }}
-                            <button class="danger">撤回申请</button>
-                        </form>
-                    {% else %}
-                        <form method="post" action="/actions/decide">
-                            {{ token(a.id) }}
-                            <label>
-                                拒绝原因（拒绝时必填）
-                                <input name="reason" maxlength="500">
-                            </label>
-                            <button name="decision"
-                                    value="accept"
-                                    {% if a.hired>=a.headcount %}disabled{% endif %}>录用</button>
-                            <button class="danger" name="decision" value="reject">拒绝</button>
-                        </form>
-                    {% endif %}
-                {% endif %}
-            </article>
-        {% else %}
-            <p class="empty">暂无申请记录。</p>
-        {% endfor %}
-    {% elif section=="accounts" %}
-        <p>停用后，用户可凭原账号和密码提交申诉。<a href="/appeals">查看待审核申诉（{{ g.pending_appeals }}）</a></p>
-        {% for u in rows %}
-            <article class="card">
-                <div class="row">
-                    <b>{{ u.username }} · {{ labels[u.role] }}　{{ u.display_name or '' }}</b>{{'已启用' if u.enabled else '已停用'}}
-                </div>
-                {% if u.enabled and u.id!=g.user.id %}
-                    <details>
-                        <summary>停用账号</summary>
-                        <form method="post" action="/actions/disable">
-                            {{ token(u.id) }}{{ reason("停用原因") }}
-                            <p>停用原因会显示给本人。该账号将无法正常登录，其已通过的岗位将同步关闭。</p>
-                            <button class="danger">确认停用</button>
-                        </form>
-                    </details>
-                {% endif %}
-            </article>
-        {% endfor %}
     {% else %}
-        <div class="card scroll">
-            <table>
-                <thead>
-                    <tr>
-                        <th>时间</th>
-                        <th>用户编号</th>
-                        <th>操作</th>
-                        <th>对象</th>
-                        <th>结果</th>
-                        <th>详情</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for r in rows %}
-                        <tr>
-                            <td>{{ r.created_at }}</td>
-                            <td>{{ r.actor_id or '匿名' }}</td>
-                            <td>{{ r.action }}</td>
-                            <td>{{ r.object_type }} #{{ r.object_ref }}</td>
-                            <td>{{ labels[r.result] }}</td>
-                            <td>{{ r.detail or '—' }}</td>
-                        </tr>
+        {% set choices = {
+          'applications':{'pending':'待处理','accepted':'已录用','rejected':'已拒绝','withdrawn':'已撤回'},
+          'accounts':{'enabled':'已启用','disabled':'已停用'},
+          'audit':{'success':'成功','failure':'失败'}
+        }[section] %}
+        <div class="{{ 'inbox' if section!='audit' else '' }}">
+            <div class="row">
+                <h1>{{ titles[section] }}</h1>
+                {% if section=="accounts" %}<a href="/appeals">查看待审核申诉（{{ g.pending_appeals }}）</a>{% endif %}
+            </div>
+            <form class="toolbar" action="/{{ section }}" role="search">
+                <span class="with-icon">{{ icon('search') }}
+                    <input name="q" aria-label="搜索" value="{{ filters.q }}" placeholder="{{ dict(applications='搜索岗位名称',accounts='用户名或姓名',audit='用户名或操作代码')[section] }}">
+                </span>
+                <select name="status" aria-label="状态">
+                    <option value="">全部状态</option>
+                    {% for value, title in choices.items() %}
+                        <option value="{{ value }}" {% if filters.status==value %}selected{% endif %}>{{ title }}</option>
                     {% endfor %}
-                </tbody>
-            </table>
+                </select>
+                <button>筛选</button><a href="/{{ section }}">重置</a>
+            </form>
+            {% set params=dict(filters,page=page) %}
+            {% if section=="applications" %}
+                {% for a in rows %}
+                    <article class="card stack">
+                        <div class="row">
+                            <h2><a href="/jobs/{{ a.job_id }}">{{ a.title }}</a></h2>
+                            <span class="tag {{ a.status }}">{{ labels[a.status] }}</span>
+                        </div>
+                        <p class="fact">{{ icon('loc') }}{{ a.location }}　·　岗位{{'已关闭' if a.job_status=='closed' else ('已截止' if a.deadline<=g.now else ('已招满' if a.hired>=a.headcount else '招聘中'))}}　·　已录用 {{ a.hired }} / {{ a.headcount }} 人</p>
+                        <small>申请 #{{ a.id }}　{{ a.submitted_at }} 提交{% if a.processed_at %}　·　{{ a.processed_at }} 处理{% endif %}</small>
+                        {% if a.decision_reason %}<p class="appeal-note">拒绝原因　{{ a.decision_reason }}</p>{% endif %}
+                        {% if role=="employer" %}<p>申请人　{{ a.display_name }} · {{ a.contact }}</p>{% endif %}
+                        {% if a.status=="pending" %}
+                            {% if role=="student" %}
+                                <form method="post" action="{{ url_for('command', action='withdraw',**params) }}">
+                                    {{ token(a.id) }}<button class="danger">撤回申请</button>
+                                </form>
+                            {% else %}
+                                <form class="stack bottom" method="post" action="{{ url_for('command',action='decide',**params) }}">
+                                    {{ token(a.id) }}
+                                    <label>拒绝原因（拒绝时必填）<textarea name="reason" rows="2" required maxlength="500"></textarea></label>
+                                    <div class="actions">
+                                        <button name="decision" value="accept" formnovalidate {% if a.hired>=a.headcount %}disabled{% endif %}>录用</button>
+                                        <button class="danger" name="decision" value="reject">拒绝</button>
+                                    </div>
+                                </form>
+                            {% endif %}
+                        {% elif role=="student" and a.status=="withdrawn" and a.job_status=="approved" and a.deadline>g.now and a.hired<a.headcount %}
+                            <a href="/jobs/{{ a.job_id }}">返回岗位重新申请 →</a>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            {% elif section=="accounts" %}
+                {% for u in rows %}
+                    <article class="card">
+                        <div class="row">
+                            <b>{{ u.username }} · {{ labels[u.role] }}　{{ u.display_name or '' }}</b>
+                            <span class="tag {{ 'closed' if not u.enabled else '' }}">{{'已启用' if u.enabled else '已停用'}}</span>
+                        </div>
+                        {% if u.enabled and u.id!=g.user.id %}
+                            <details>
+                                <summary>停用账号</summary>
+                                <form class="stack" method="post" action="{{ url_for('command',action='disable',**params) }}">
+                                    {{ token(u.id) }}{{ reason("停用原因") }}
+                                    <p>停用原因会显示给本人。该账号将无法正常登录，其已通过的岗位将同步关闭。</p>
+                                    <button class="danger">确认停用</button>
+                                </form>
+                            </details>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            {% elif rows %}
+                <div class="card scroll">
+                    <table>
+                        <thead><tr><th>时间</th><th>用户</th><th>操作</th><th>对象</th><th>结果</th><th>详情</th></tr></thead>
+                        <tbody>
+                            {% for r in rows %}
+                                <tr>
+                                    <td>{{ r.created_at }}</td>
+                                    <td>{{ r.username or '匿名' }}</td>
+                                    <td>{{ r.action }}</td>
+                                    <td>{{ r.object_type }} #{{ r.object_ref }}</td>
+                                    <td><span class="tag {{ r.result }}">{{ labels[r.result] }}</span></td>
+                                    <td>{{ r.detail or '—' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+            {% if not rows %}
+                <p class="empty">暂无符合条件的记录。{% if filters or page>1 %}<a href="/{{ section }}">查看全部</a>{% endif %}</p>
+            {% endif %}
+            {{ pager('panel',page,more,dict(filters,section=section)) }}
         </div>
-        {% set page = request.args.get('page',1)|int %}
-        {% if page>1 %}
-            <a href="?page={{ page-1 }}">上一页</a>
-        {% endif %}
-        {% if rows|length==100 %}
-            <a href="?page={{ page+1 }}">下一页</a>
-        {% endif %}
     {% endif %}
 {% endblock %}

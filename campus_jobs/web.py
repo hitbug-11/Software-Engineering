@@ -10,12 +10,10 @@ from . import management as m
 from .applications import BUSINESS_TIMEZONE, current_time
 from .bootstrap import build_service
 from .database import Database
+from .listings import JOBS, job_listing, panel_rows
 from .models import BusinessError
 from .users import SessionStore
 
-JOBS = """SELECT j.*,coalesce(u.display_name,u.username) owner,u.contact owner_contact,u.enabled,
- (SELECT count(*) FROM applications a WHERE a.job_id=j.id AND a.status='accepted') hired
- FROM jobs j JOIN users u ON j.employer_id=u.id"""
 LABELS = dict(
     student="学生",
     employer="招聘方",
@@ -48,11 +46,12 @@ def number(raw):
     return int(value)
 
 
-def create_app(path, clock=current_time):
+def create_app(path, clock=current_time, *, demo_mode=False, port=None):
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=secrets.token_bytes(32),
-        SESSION_COOKIE_NAME="campus_jobs",
+        SESSION_COOKIE_NAME=f"campus_jobs_{port}" if port else "campus_jobs",
+        DEMO_MODE=demo_mode,
         SESSION_COOKIE_SAMESITE="Lax",
         MAX_CONTENT_LENGTH=65536,
         TRUSTED_HOSTS=["localhost", "127.0.0.1"],
@@ -175,6 +174,26 @@ def create_app(path, clock=current_time):
             "STORAGE_ERROR": 503,
         }.get(error.code, 400)
         message = str(error)
+        params = request.view_args or {}
+        if request.endpoint == "auth" and error.code in (
+            "LOGIN_FAILED",
+            "INVALID_INPUT",
+        ):
+            return render_template(
+                "auth.html", mode=params["mode"], error=message
+            ), status
+        if error.code == "INVALID_INPUT" and params.get("action") == "save":
+            return render_template(
+                "publish.html", job=g.get("editing"), form=request.form, error=message
+            ), status
+        if error.code == "INVALID_INPUT" and params.get("action") == "profile":
+            return render_template(
+                "panel.html",
+                section="profile",
+                form=request.form,
+                error=message,
+                return_job=request.form.get("return_job"),
+            ), status
         if error.code == "STATE_CONFLICT" and g.user and g.ref.isdigit():
             with db.transaction(write=False) as tx:
                 uid, _ = actor(tx)
@@ -206,6 +225,7 @@ def create_app(path, clock=current_time):
                 return redirect("/auth/login")
             last = appeals.latest(tx, user)
         sessions.revoke(session.get("token"))
+        g.user = None
         session.clear()
         session["csrf"] = secrets.token_hex(24)
         session["appeal"] = [user["id"], user["event"], g.timestamp + 900]
@@ -316,48 +336,43 @@ def create_app(path, clock=current_time):
         session.clear()
         return redirect("/auth/login")
 
-    @app.get("/")
-    def index():
+    def query_filters(*keys):
+        return {
+            k: request.args[k].strip() for k in keys if request.args.get(k, "").strip()
+        }
+
+    def job_filters():
+        return query_filters(
+            "title", "location", "pay_unit", "id", "status", "sort", "available"
+        )
+
+    def list_context():
+        return {**job_filters(), **query_filters("page")}
+
+    def page_number():
         page = number(request.args.get("page", 1))
         m.require(page <= 1000000, "页码过大")
-        where = []
-        args = []
+        return page
+
+    @app.get("/")
+    def index():
+        page = page_number()
+        filters = job_filters()
         with db.transaction(write=False) as tx:
             uid, role = actor(tx)
-            if role == "student":
-                where.extend(["j.status='approved'", "j.deadline>?", "u.enabled=1"])
-                args.append(g.now)
-            elif role == "employer":
-                where.append("j.employer_id=?")
-                args.append(uid)
-            elif request.args.get("status"):
-                where.append("j.status=?")
-                args.append(request.args["status"])
-            for key, expr in (
-                ("title", "instr(j.title,?)>0"),
-                ("location", "instr(j.location,?)>0"),
-                ("pay_unit", "j.pay_unit=?"),
-                ("id", "j.id=?"),
-            ):
-                value = request.args.get(key, "").strip()
-                if value:
-                    where.append(expr)
-                    args.append(number(value) if key == "id" else value)
-            sql = JOBS + (" WHERE " + " AND ".join(where) if where else "")
-            jobs = tx.execute(
-                sql + " ORDER BY j.submitted_at DESC,j.id DESC LIMIT 13 OFFSET ?",
-                (*args, (page - 1) * 12),
-            ).fetchall()
+            if filters.get("id"):
+                filters["id"] = number(filters["id"])
+            jobs, total = job_listing(tx, uid, role, g.now, filters, page)
+        if not jobs and page > 1:
+            return redirect(url_for("index", **filters))
         return render_template(
             "jobs.html",
-            jobs=jobs[:12],
-            more=len(jobs) > 12,
+            jobs=jobs,
+            total=total,
+            more=page * 12 < total,
             page=page,
-            filters={
-                k: v
-                for k, v in request.args.items()
-                if k in ("title", "location", "pay_unit", "id", "status")
-            },
+            filters=filters,
+            back={**filters, **({"page": page} if page > 1 else {})},
         )
 
     @app.get("/jobs/<int:jid>")
@@ -390,7 +405,13 @@ def create_app(path, clock=current_time):
                 ).fetchall()
             )
         return render_template(
-            "detail.html", job=job, own=own, public=public, reviews=reviews
+            "detail.html",
+            job=job,
+            own=own,
+            public=public,
+            reviews=reviews,
+            context=list_context(),
+            back=url_for("index", **list_context()),
         )
 
     @app.get("/publish")
@@ -423,27 +444,20 @@ def create_app(path, clock=current_time):
                     "audit": ("admin",),
                 }[section],
             )
-            rows = []
-            if section == "applications":
-                scope = "a.student_id=?" if role == "student" else "j.employer_id=?"
-                rows = tx.execute(
-                    """SELECT a.*,j.title,j.status job_status,j.deadline,j.headcount,u.display_name,u.contact,
-                (SELECT count(*) FROM applications x WHERE x.job_id=j.id AND x.status='accepted') hired
-                FROM applications a JOIN jobs j ON a.job_id=j.id JOIN users u ON a.student_id=u.id WHERE """
-                    + scope
-                    + " ORDER BY a.updated_at DESC,a.id DESC",
-                    (uid,),
-                ).fetchall()
-            elif section == "accounts":
-                rows = tx.execute(
-                    "SELECT id,username,display_name,role,enabled FROM users ORDER BY id DESC"
-                ).fetchall()
-            elif section == "audit":
-                rows = tx.execute(
-                    "SELECT * FROM audit_logs ORDER BY id DESC LIMIT 100 OFFSET ?",
-                    (min(number(request.args.get("page", 1)), 1000000) * 100 - 100,),
-                ).fetchall()
-        return render_template("panel.html", section=section, rows=rows)
+            filters = query_filters("q", "status")
+            page = page_number()
+            rows, more = panel_rows(tx, section, uid, role, filters, page)
+        if section != "profile" and not rows and page > 1:
+            return redirect(url_for("panel", section=section, **filters))
+        return render_template(
+            "panel.html",
+            section=section,
+            rows=rows,
+            page=page,
+            more=more,
+            filters=filters,
+            return_job=request.args.get("return_job") if role == "student" else None,
+        )
 
     @app.post(
         "/actions/<any(profile,save,review,close,disable,apply,withdraw,decide):action>"
@@ -457,7 +471,20 @@ def create_app(path, clock=current_time):
         )
         g.ref = str(ref or g.user["id"])
         target = "/"
-        message = "操作成功"
+        message = {
+            "apply": "申请已提交，可在我的申请中查看进度",
+            "withdraw": "申请已撤回",
+            "decide": "已录用该申请人"
+            if data.get("decision") == "accept"
+            else "已拒绝该申请",
+            "disable": "账号已停用",
+            "profile": "个人资料已保存",
+            "review": "岗位已通过审核"
+            if data.get("decision") == "approve"
+            else "岗位已驳回",
+            "close": "岗位已关闭",
+            "save": "岗位已提交审核",
+        }[action]
         if action in ("apply", "withdraw", "decide"):
             token = session["token"]
             g.logged = True
@@ -482,6 +509,9 @@ def create_app(path, clock=current_time):
                         "disable": ("admin",),
                     }[action],
                 )
+                g.now = (
+                    clock().astimezone(BUSINESS_TIMEZONE).strftime("%Y-%m-%d %H:%M:%S")
+                )
                 detail_text = ""
                 kind = "job"
                 if action == "profile":
@@ -489,6 +519,8 @@ def create_app(path, clock=current_time):
                     ref = uid
                     kind = "user"
                     target = "/profile"
+                    if role == "student" and data.get("return_job"):
+                        target = url_for("detail", jid=number(data["return_job"]))
                 elif action == "disable":
                     detail_text = m.field(data, "reason", "停用原因", 500)
                     m.disable(tx, uid, ref, detail_text, g.now)
@@ -497,8 +529,8 @@ def create_app(path, clock=current_time):
                 else:
                     job = job_by_id(tx, ref) if ref else None
                     if action == "save":
+                        g.editing = job
                         ref = m.save_job(tx, uid, data, g.now, job)
-                        message = "岗位已提交审核"
                     elif action == "review":
                         detail_text = m.review(tx, uid, job, data, g.now)
                     else:
@@ -512,8 +544,13 @@ def create_app(path, clock=current_time):
                         )
                         if detail_text == "already_closed":
                             message = "该岗位已关闭"
-                    target = url_for("detail", jid=ref)
+                    context = list_context() if action in ("review", "close") else {}
+                    target = url_for("detail", jid=ref, **context)
                 m.audit(tx, uid, action, kind, ref, detail_text, g.now)
+        if action in ("disable", "decide", "withdraw"):
+            target = url_for(
+                "panel", section=target[1:], **query_filters("q", "status", "page")
+            )
         flash(message)
         return redirect(target, 303)
 

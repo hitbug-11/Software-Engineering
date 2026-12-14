@@ -1,49 +1,49 @@
 {% extends "base.html" %}
+{% block title %}{{ '注册' if mode=='register' else '登录' }}{% endblock %}
 {% block body %}
+    {% set register = mode=='register' %}
     <div class="welcome">
         <section class="intro">
-            <small>CAMPUS JOBS</small>
-            <h1>
-                在校园里，
-                <br>
-                找到适合你的兼职。
-            </h1>
-            <p>浏览审核通过的岗位，按时间安排投递，随时查看申请进度。</p>
+            <div class="eyebrow">CAMPUS JOBS</div>
+            <h1>在校园里，<br>找到适合你的兼职。</h1>
+            <p>从图书馆到活动现场，探索课余时间的新机会。</p>
         </section>
-        <form class="card stack" method="post">
+        <form class="stack login" method="post" action="/auth/{{ mode }}">
             {{ token() }}
-            <h2>{{'创建账号' if mode=='register' else '欢迎回来'}}</h2>
-            <label>
-                用户名
-                <input name="username"
-                       required
-                       autocomplete="username"
-                       pattern="[A-Za-z0-9_]{3,32}"
-                       placeholder="3 至 32 位字母、数字或下划线">
+            <div>
+                <h2>{{ '创建账号' if register else '欢迎回来' }}</h2>
+                <p>{{ '选择身份，填写登录信息。' if register else '请输入用户名和密码，登录校园职集。' }}</p>
+            </div>
+            {% if error %}<p class="warning" role="alert">{{ error }}</p>{% endif %}
+            {% if register %}
+                <fieldset class="roles">
+                    <legend>选择身份</legend>
+                    {% for value,name in [('student','学生'),('employer','招聘方')] %}
+                        <label><input type="radio" name="role" value="{{ value }}" {% if request.form.get('role','student')==value %}checked{% endif %}>{{ name }}</label>
+                    {% endfor %}
+                </fieldset>
+            {% endif %}
+            <label>用户名
+                <span class="with-icon">{{ icon('person') }}
+                    <input name="username" required autocomplete="username" pattern="[A-Za-z0-9_]{3,32}"
+                           maxlength="32" value="{{ request.form.get('username','') }}"
+                           placeholder="{{ '3 至 32 位字母、数字或下划线' if register else '请输入用户名' }}">
+                </span>
             </label>
-            <label>
-                密码
-                <input name="password"
-                       type="password"
-                       minlength="8"
-                       maxlength="64"
-                       required
-                       autocomplete="{{'new-password' if mode=='register' else 'current-password'}}"
-                       placeholder="8 至 64 个字符">
-            </label>
-            {% if mode=="register" %}
-                <label>
-                    身份
-                    <select name="role">
-                        <option value="student">学生</option>
-                        <option value="employer">招聘方</option>
-                    </select>
-                </label>
-                <button>注册</button>
-                <a href="/auth/login">已有账号，去登录</a>
-            {% else %}
-                <button>登录</button>
-                <a href="/auth/register">注册学生或招聘方账号</a>
+            <div>
+                <label for="password">密码</label>
+                <div class="with-icon">{{ icon('lock') }}
+                    <input id="password" name="password" type="password" minlength="8" maxlength="64" required
+                           autocomplete="{{'new-password' if register else 'current-password'}}" placeholder="{{ '8 至 64 个字符' if register else '请输入密码' }}">
+                    <button class="reveal" type="button" aria-label="显示密码" aria-pressed="false" hidden>{{ icon('eye') }}{{ icon('hide') }}</button>
+                </div>
+            </div>
+            <button class="primary">{{ '注册' if register else '登录' }}{{ icon('arrow') }}</button>
+            <div class="switch">{{ '已有账号？' if register else '还没有账号？' }}
+                <a href="/auth/{{ 'login' if register else 'register' }}">{{ '去登录' if register else '注册学生或招聘方账号' }}</a>
+            </div>
+            {% if config.DEMO_MODE and not register %}
+                <small class="hint">演示账号为 student、employer、admin。每次重启后，请使用本次启动终端显示的新密码。</small>
             {% endif %}
         </form>
     </div>

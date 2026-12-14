@@ -12,7 +12,8 @@ flowchart TD
   U --> R
   M --> DB[(SQLite)]
   R --> DB
-  W --> DB
+  W --> L[列表查询 listings.py]
+  L --> DB
 ```
 
 ## 请求与权限
@@ -21,15 +22,15 @@ flowchart TD
 | --- | --- | --- |
 | GET、POST `/auth/register`、`/auth/login` | 访客 | 注册或登录 |
 | POST `/logout` | 已登录 | 撤销当前会话 |
-| GET `/`、`/jobs/<id>` | 已登录 | 按角色过滤岗位。列表支持 title、location、pay_unit、id、page，管理员可传 status |
+| GET `/`、`/jobs/<id>` | 已登录 | 按角色过滤岗位。列表支持 title、location、pay_unit、id、page 和 sort。学生可用 available=1，招聘方和管理员可按 status 筛选 |
 | GET `/profile`、POST `/actions/profile` | 已登录 | 维护本人资料 |
 | GET `/publish`、POST `/actions/save` | 招聘方 | 新增或重新送审 |
 | POST `/actions/review` | 管理员 | 通过或驳回 |
 | POST `/actions/close` | 岗位所有者、管理员 | 关闭并保留历史 |
-| GET `/applications` | 学生、招聘方 | 按归属查看申请 |
+| GET `/applications` | 学生、招聘方 | 按归属查看申请，按岗位名 q、申请状态 status 和页码 page 筛选 |
 | POST `/actions/apply`、`/actions/withdraw` | 学生 | 投递或撤回 |
 | POST `/actions/decide` | 招聘方 | 录用或拒绝 |
-| GET `/accounts`、`/audit`，POST `/actions/disable` | 管理员 | 管理账号、分页查看日志 |
+| GET `/accounts`、`/audit`，POST `/actions/disable` | 管理员 | 管理账号、查看操作日志。两张列表均支持 q、status 与 page |
 | GET、POST `/appeal` | 已核验身份的停用用户 | 查看本人状态或提交理由，限当前停用期间 |
 | GET `/appeals` | 管理员 | 查看待审核列表，使用 `?view=history` 查看处理记录 |
 | POST `/actions/review-appeal` | 管理员 | 传入申诉 id 和 decision（approve 或 reject），驳回时 reply 必填 |
@@ -38,8 +39,9 @@ flowchart TD
 
 ## 实现取舍
 
-- 学生大厅按审核状态和截止时间判断可见性，已满岗位仍可查看。旧接口 list_available_jobs 只返回还有名额的岗位，供命令行和既有调用方使用。
-- 管理操作在写事务内复查权限。审核和修改比对页面内容摘要，避免旧页面批准已经变更的内容。停用招聘方与关闭其已通过岗位在同一事务提交。
+- [列表查询](../../campus_jobs/listings.py)在同一读事务内按角色限定范围。岗位每页 12 条，默认按提交时间倒序，传入 `sort=deadline` 时按截止时间升序，同一截止时间按编号升序。申请和账号每页 20 条，日志每页 100 条，额外读取一条记录判断是否还有下一页。
+- 学生大厅按审核状态和截止时间判断可见性，已满岗位仍可查看。“仅看可申请”要求尚有名额，且学生从未投递或已撤回。提交时仍要重新判断资料和名额。旧接口 list_available_jobs 只返回还有名额的岗位，供命令行和既有调用方使用。
+- 管理操作在写事务内复查权限和当前时间。到达申请截止时刻后仅可驳回待审核岗位。审核和修改比对页面内容摘要，避免旧页面批准已经变更的内容。停用招聘方与关闭其已通过岗位在同一事务提交。
 - 申请沿用 ApplicationService。写事务先取得 SQLite 写锁，再检查名额和状态。成功日志与业务更新一起提交，失败后单独写入失败日志。
 - 在用户、岗位、申请、审核、审计五张表的基础上，1.1.0 增加[账号申诉表](../../campus_jobs/appeals.sql)。申诉关联本次停用日志，审核决定、账号更新和成功审计同事务提交。金额以分保存。申请由学生和岗位联合唯一，录用数实时统计。字段及索引以 [schema.sql](../../campus_jobs/schema.sql) 为准。
 - 本机单进程保存会话，重启后重新登录。业务数据独立存储。若改为多进程部署，需重新设计共享会话、密钥和并发存储。

@@ -55,38 +55,110 @@ def check_appeals(admin, student, base, password):
     assert "已录用" in student.locator("main").inner_text()
 
 
+def check_layout(browser, base, password):
+    """Measure the full document, allowing scroll within individual tables."""
+    widths = (1390, 1024, 768, 430, 390, 360, 320)
+    views = {
+        "student": {"/": "student", "/jobs/1": "detail", "/applications": "result"},
+        "employer": {"/": "employer", "/publish": "publish", "/applications": "applications"},
+        "admin": {"/": "admin", "/accounts": "accounts", "/audit": "audit", "/appeals": "appeals"},
+    }
+
+    def measure(page, label):
+        for width in widths:
+            page.set_viewport_size({"width": width, "height": 844})
+            page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+            actual = page.evaluate("document.documentElement.scrollWidth")
+            print(label, width, actual)
+            assert actual == width, (label, width, actual)
+
+    for role, paths in views.items():
+        page = browser.new_page()
+        page.set_default_timeout(6000)
+        try:
+            if role == "student":
+                for mode in ("login", "register"):
+                    page.goto(base + "/auth/" + mode)
+                    measure(page, mode)
+            page.goto(base + "/auth/login")
+            page.locator("[name=username]").fill(role)
+            page.locator("[name=password]").fill(password)
+            page.get_by_role("button", name="登录").click()
+            page.locator(".identity").wait_for()
+            for path, label in paths.items():
+                response = page.goto(base + path)
+                assert response.ok and page.url == base + path, (label, page.url)
+                measure(page, label)
+        finally:
+            page.close()
+
+
 def exercise(engine, name):
     with tempfile.TemporaryDirectory() as tmp:
         db = Database(Path(tmp) / "test.db")
         db.initialize()
         password = secrets.token_urlsafe(12)
         demo(db, password)
-        server = make_server("127.0.0.1", 0, create_app(db.path), threaded=True)
+        server = make_server("127.0.0.1", 0, create_app(db.path, demo_mode=True), threaded=True)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{server.server_port}"
         browser = engine.launch(**({"channel": "chrome"} if name == "Chrome" else {}))
         try:
             pages = {}
+            errors = []
+
+            def shot(page, key):
+                if name == "Chrome":
+                    path = Path("docs/images/v1.2") / (key + ".png")
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    page.evaluate(
+                        "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
+                    )
+                    page.screenshot(
+                        path=str(path), full_page=key != "mobile", animations="disabled"
+                    )
+
             for role in ("employer", "admin", "student"):
                 page = browser.new_page(viewport={"width": 1360, "height": 920})
                 page.set_default_timeout(6000)
+                page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(base)
+                if role == "student":
+                    shot(page, "login")
+                    page.get_by_role("button", name="显示密码").click()
+                    assert page.locator("#password").get_attribute("type") == "text"
+                    page.get_by_role("button", name="隐藏密码").click()
+                    page.locator("[name=username]").fill(role)
+                    page.locator("[name=password]").fill("mistyped-password")
+                    page.get_by_role("button", name="登录").click()
+                    assert "用户名或密码错误" in page.locator("main").inner_text()
+                    assert page.locator("#password").input_value() == ""
                 page.locator("[name=username]").fill(role)
                 page.locator("[name=password]").fill(password)
                 page.get_by_role("button", name="登录").click()
                 pages[role] = page
             e, a, s = [pages[k] for k in ("employer", "admin", "student")]
 
-            def shot(page, key):
-                if name == "Chrome":
-                    path = Path("docs/images") / (key + ".png")
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    page.screenshot(path=str(path))
-
             shot(s, "jobs")
-            s.set_viewport_size({"width": 390, "height": 844})
-            assert s.evaluate("document.documentElement.scrollWidth<=innerWidth")
-            s.set_viewport_size({"width": 1360, "height": 920})
+            for page in (e, a, s):
+                page.set_viewport_size({"width": 390, "height": 844})
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            shot(s, "mobile")
+            last = s.locator(".job").last
+            last.scroll_into_view_if_needed()
+            assert s.evaluate("window.scrollY > 0")
+            assert last.evaluate("el => el.getBoundingClientRect().bottom <= innerHeight + 1")
+            assert s.locator("header").count() == 1
+            s.evaluate("window.scrollTo(0, 0)")
+            s.get_by_role("button", name="更多条件").click()
+            s.locator("[name=location]").fill("图书馆")
+            s.get_by_role("button", name="筛选", exact=True).click()
+            s.get_by_text("图书整理助理", exact=True).click()
+            s.get_by_text("返回岗位列表", exact=False).click()
+            assert s.locator("[name=location]").input_value() == "图书馆"
+            s.get_by_text("重置", exact=True).click()
+            for page in (e, a, s):
+                page.set_viewport_size({"width": 1360, "height": 920})
             e.goto(base + "/publish")
             for k, v in dict(
                 title="校园摄影助理",
@@ -100,19 +172,31 @@ def exercise(engine, name):
                 e.locator(f"[name={k}]").fill(v)
             e.get_by_text("提交审核", exact=True).click()
             url = e.url
-            a.goto(url)
+            a.goto(base + "/?status=pending_review&sort=deadline")
+            a.get_by_text("校园摄影助理", exact=True).click()
             shot(a, "review")
             a.get_by_role("button", name="审核通过").click()
+            a.get_by_text("返回岗位列表", exact=False).click()
+            assert a.locator("[name=status]").input_value() == "pending_review"
+            assert a.get_by_text("截止时间", exact=True).get_attribute("aria-current") == "page"
+            assert "校园摄影助理" not in a.locator("main").inner_text()
             s.goto(base)
             s.locator("[name=title]").fill("摄影")
             s.get_by_role("button", name="筛选").click()
             s.get_by_text("校园摄影助理", exact=True).click()
             s.get_by_role("button", name="提交申请").click()
+            s.goto(base + "/?available=1")
+            assert "校园摄影助理" not in s.locator("main").inner_text()
+            s.goto(base + "/applications")
             s.get_by_role("button", name="撤回申请").click()
             s.goto(url)
             s.get_by_role("button", name="提交申请").click()
             e.goto(base + "/applications")
+            e.locator("[name=status]").select_option("pending")
+            e.get_by_role("button", name="筛选", exact=True).click()
             e.get_by_role("button", name="录用", exact=True).click()
+            assert not e.locator("article").count()
+            e.get_by_role("link", name="重置").click()
             assert "已录用" in e.locator("main").inner_text()
             s.goto(base + "/applications")
             assert "已招满" in s.locator("main").inner_text()
@@ -121,10 +205,13 @@ def exercise(engine, name):
             a.goto(base + "/audit")
             assert "decide_application" in a.locator("main").inner_text()
             check_appeals(a, s, base, password)
+            if name == "Chrome":
+                check_layout(browser, base, password)
+            assert not errors, errors
             print(
                 name,
                 browser.version,
-                "PASS: publish, review, search, apply, withdraw, reapply, accept, audit, mobile width, disable, appeal, reject, resubmit, restore, relogin",
+                "PASS: login retry, mobile search, back filters, availability, application filters, publish, review queue, search, apply, withdraw, reapply, accept, audit, mobile width, disable, appeal, reject, resubmit, restore, relogin",
             )
         finally:
             browser.close()

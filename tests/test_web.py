@@ -217,3 +217,185 @@ class WebTests(unittest.TestCase):
             )
         self.app = create_app(restored)
         self.assertIn("待处理", self.login("reader").get("/applications").text)
+
+    def test_expired_vacancy_requires_resubmission(self):
+        self.post(self.employer, "/actions/save", **self.data)
+        rev = self.rev()
+        self.app = create_app(
+            self.path, lambda: datetime(2030, 1, 2, 10, 0, tzinfo=BUSINESS_TIMEZONE)
+        )
+        admin = self.login("admin")
+        self.assertIn("已过申请截止时间", admin.get("/jobs/1").text)
+        self.post(admin, "/actions/review", 400, id=1, decision="approve", revision=rev)
+        self.assertEqual(self.rows("SELECT status FROM jobs")[0][0], "pending_review")
+        self.assertFalse(self.rows("SELECT * FROM job_reviews"))
+        self.post(
+            admin,
+            "/actions/review",
+            id=1,
+            decision="reject",
+            revision=rev,
+            reason="调整日期",
+        )
+        employer = self.login("publisher")
+        self.post(
+            employer,
+            "/actions/save",
+            id=1,
+            revision=self.rev(),
+            **dict(self.data, deadline="2030-01-02T15:00"),
+        )
+        self.post(
+            admin, "/actions/review", id=1, decision="approve", revision=self.rev()
+        )
+        self.assertIn("图书整理", self.login("reader").get("/").text)
+
+    def test_forms_allow_retry_without_echoing_password(self):
+        c = self.app.test_client()
+        c.get("/auth/login")
+        html = self.post(
+            c, "/auth/login", 400, username="reader", password="mistyped-password"
+        )
+        self.assertIn("用户名或密码错误", html)
+        self.assertIn('value="reader"', html)
+        self.assertNotIn("mistyped-password", html)
+        self.post(c, "/auth/login", username="reader", password="test-only")
+        html = self.post(
+            self.employer,
+            "/actions/save",
+            400,
+            **dict(self.data, deadline="2020-01-01T09:00"),
+        )
+        self.assertIn('value="图书整理"', html)
+        self.assertIn("&lt;script&gt;", html)
+        self.assertIn('value="19.85"', html)
+        self.assertFalse(self.rows("SELECT * FROM jobs"))
+
+    def test_filters_survive_navigation_and_limit_rows(self):
+        self.publish()
+        for n in range(12):
+            self.post(
+                self.employer,
+                "/actions/save",
+                **dict(self.data, title=f"晚班{n}", deadline="2030-01-02T18:00"),
+            )
+        self.assertIn("共 12 个", self.employer.get("/?status=pending_review").text)
+        page1 = self.employer.get("/?sort=deadline&pay_unit=hour").text
+        self.assertLess(page1.index("图书整理"), page1.index("晚班"))
+        self.assertIn("下一页", page1)
+        page2 = self.employer.get("/?sort=deadline&pay_unit=hour&page=2").text
+        self.assertIn("上一页", page2)
+        self.assertNotIn("下一页", page2)
+        detail = self.employer.get("/jobs/2?sort=deadline&pay_unit=hour&page=2").text
+        self.assertIn("page=2", detail)
+        self.assertIn("pay_unit=hour", detail)
+        self.assertIn("sort=deadline", detail)
+        self.assertNotIn("晚班", self.student.get("/").text)
+
+    def test_profile_return_and_application_filtering(self):
+        self.publish()
+        self.assertIn("/profile?return_job=1", self.student.get("/jobs/1").text)
+        profile = self.post(
+            self.student,
+            "/actions/profile",
+            400,
+            display_name="姓名甲",
+            contact="abc",
+            return_job=1,
+        )
+        self.assertIn('value="姓名甲"', profile)
+        self.assertIn('name="return_job" value="1"', profile)
+        detail = self.post(
+            self.student,
+            "/actions/profile",
+            display_name="姓名甲",
+            contact="12345",
+            return_job=1,
+        )
+        self.assertIn("提交申请", detail)
+        self.post(self.student, "/actions/apply", id=1)
+        self.assertIn("已投递", self.student.get("/").text)
+        self.assertNotIn("图书整理", self.student.get("/?available=1").text)
+        self.assertIn(
+            "姓名甲", self.employer.get("/applications?q=图书&status=pending").text
+        )
+        self.assertNotIn(
+            "姓名甲", self.employer.get("/applications?status=accepted").text
+        )
+        self.post(self.student, "/actions/withdraw", id=1)
+        self.assertIn("图书整理", self.student.get("/?available=1").text)
+        self.post(self.student, "/actions/apply", id=1)
+        self.post(self.employer, "/actions/decide", id=1, decision="accept")
+        other = self.login("reader2", "student")
+        self.assertNotIn("图书整理", other.get("/?available=1").text)
+        self.assertIn("已招满", other.get("/").text)
+
+    def test_admin_lists_do_not_offer_empty_next_page(self):
+        self.assertNotIn("publisher", self.admin.get("/accounts?q=reader").text)
+        with self.db.transaction() as tx:
+            total = tx.execute("SELECT count(*) FROM audit_logs").fetchone()[0]
+            tx.executemany(
+                """INSERT INTO audit_logs(actor_id,action,object_type,object_ref,result,created_at)
+                         VALUES(1,'test','user','1','success',?)""",
+                [("2030-01-01 00:00:00",)] * (100 - total),
+            )
+        self.assertNotIn("下一页", self.admin.get("/audit").text)
+        self.post(self.admin, "/actions/disable", id=3, reason="资料需复核")
+        self.assertIn("下一页", self.admin.get("/audit").text)
+        self.assertIn("reader", self.admin.get("/accounts?status=disabled").text)
+        self.assertNotIn("reader", self.admin.get("/accounts?status=enabled").text)
+        self.assertIn(
+            "资料需复核", self.admin.get("/audit?q=disable&status=success").text
+        )
+        self.assertNotIn("资料需复核", self.admin.get("/audit?status=failure").text)
+
+    def test_demo_guidance_only_for_demo(self):
+        demo = create_app(self.path, demo_mode=True, port=5052)
+        regular = create_app(self.path, port=5051)
+        self.assertIn("本次启动终端", demo.test_client().get("/auth/login").text)
+        self.assertNotIn("演示账号", regular.test_client().get("/auth/login").text)
+        self.assertNotEqual(
+            demo.config["SESSION_COOKIE_NAME"], regular.config["SESSION_COOKIE_NAME"]
+        )
+
+    def test_last_filtered_page_returns_to_results(self):
+        with self.db.transaction() as tx:
+            tx.executemany(
+                """INSERT INTO users(username,password_hash,role,created_at)
+                   VALUES(?, 'fixture', 'student', '2030-01-01 00:00:00')""",
+                [(f"row{n}",) for n in range(21)],
+            )
+        second = self.admin.get("/accounts?q=row&status=enabled&page=2").text
+        self.assertIn("row0 · 学生", second)
+        result = self.post(
+            self.admin,
+            "/actions/disable?q=row&status=enabled&page=2",
+            id=4,
+            reason="资料待核对",
+        )
+        self.assertIn("账号已停用", result)
+        self.assertIn("row20 · 学生", result)
+        self.assertNotIn("row0 · 学生", result)
+        self.assertNotIn("publisher · 招聘方", result)
+        self.assertNotIn("下一页", result)
+
+    def test_stale_application_shows_current_result(self):
+        self.publish()
+        self.complete()
+        self.post(self.student, "/actions/apply", id=1)
+        self.post(self.employer, "/actions/decide", id=1, decision="accept")
+        stale = self.post(self.student, "/actions/withdraw", 400, id=1)
+        self.assertIn("当前申请状态为已录用", stale)
+        self.assertIn("查看最新申请", stale)
+        self.assertEqual("accepted", self.rows("SELECT status FROM applications")[0][0])
+
+    def test_review_keeps_queue_filters(self):
+        self.post(self.employer, "/actions/save", **self.data)
+        result = self.post(
+            self.admin,
+            "/actions/review?status=pending_review&sort=deadline",
+            id=1,
+            decision="approve",
+            revision=self.rev(),
+        )
+        self.assertIn('href="/?status=pending_review&amp;sort=deadline"', result)

@@ -6,9 +6,11 @@
 
 面向校园兼职的本地 Web 应用。学生查找岗位并跟踪申请，招聘方发布岗位并处理投递，管理员审核信息和管理账号。采用 Flask、Jinja 与 SQLite，浏览器直接使用，无需单独安装数据库服务或构建前端。
 
-[使用指南](docs/guide.md) · [需求](docs/requirements.md) · [架构与接口](docs/design/README.md) · [测试与截图](docs/lab10/README.md) · [参与开发](CONTRIBUTING.md)
+[使用指南](docs/guide.md) · [需求](docs/requirements.md) · [架构与接口](docs/design/README.md) · [1.2.0 测试与截图](docs/v1.2/README.md) · [参与开发](CONTRIBUTING.md)
 
-![学生岗位大厅](docs/images/jobs.png)
+![学生岗位大厅](docs/images/v1.2/jobs.png)
+
+[登录页](docs/images/v1.2/login.png) · [手机岗位大厅](docs/images/v1.2/mobile.png) · [管理员审核](docs/images/v1.2/review.png) · [申请结果](docs/images/v1.2/result.png)
 
 ## 快速体验
 
@@ -21,13 +23,13 @@ python -m pip install .
 campus-jobs demo
 ```
 
-Windows PowerShell 用 `.venv\Scripts\Activate.ps1` 激活环境。打开 [本机首页](http://127.0.0.1:5050/)，使用终端显示的临时密码登录。演示结束按 Ctrl+C，临时数据随服务退出清理。
+Windows PowerShell 用 `.venv\Scripts\Activate.ps1` 激活环境。打开 [本机首页](http://127.0.0.1:5050/)，使用本次启动时终端显示的临时密码登录。每次启动 demo 都会重建演示数据并生成新密码。演示结束按 Ctrl+C，临时数据随服务退出清理。
 
 | 用户名 | 角色 | 建议体验 |
 | --- | --- | --- |
 | employer | 招聘方 | 提交岗位、查看驳回原因、处理申请 |
 | admin | 管理员 | 审核岗位、关闭岗位、停用账号、审核申诉、查看日志 |
-| student | 学生 | 组合筛选、投递、撤回、查看录用结果 |
+| student | 学生 | 仅看可申请岗位、按截止时间排序、投递、撤回、查看录用结果 |
 
 账号被停用后，输入原用户名和正确密码，点击“立即申诉”。管理员可在“申诉审核”决定是否恢复账号。详见[申诉操作与验收](docs/appeals.md)。
 

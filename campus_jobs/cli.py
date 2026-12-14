@@ -163,7 +163,7 @@ def main():
                     password,
                     flush=True,
                 )
-                create_app(path).run(port=args.port)
+                create_app(path, demo_mode=True, port=args.port).run(port=args.port)
             return
         if args.command == "init":
             password = getpass.getpass("管理员密码（8 至 64 位） ")
@@ -190,7 +190,7 @@ def main():
             return
         if not path.is_file():
             raise ValueError("请先运行 init 初始化数据库")
-        create_app(path).run(port=args.port)
+        create_app(path, port=args.port).run(port=args.port)
     except (OSError, sqlite3.Error, ValueError, BusinessError) as exc:
         parser.error(str(exc))
 

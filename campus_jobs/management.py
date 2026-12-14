@@ -119,14 +119,16 @@ def revision(job):
 
 
 def save_job(tx, uid, data, now, job=None):
-    values = vacancy_fields(data, now)
     if job:
         require(job["employer_id"] == uid, "只能编辑本人岗位", "FORBIDDEN")
         require(
             job["status"] in ("pending_review", "rejected")
             and data.get("revision") == revision(job),
             "岗位已变化，请刷新后重试",
+            "STALE_JOB",
         )
+    values = vacancy_fields(data, now)
+    if job:
         tx.execute(
             """UPDATE jobs SET title=?,content=?,location=?,deadline=?,starts_at=?,ends_at=?,wage_cents=?,headcount=?,pay_unit=?,submitted_at=?,status='pending_review' WHERE id=?""",
             (*values, job["id"]),
@@ -152,6 +154,8 @@ def review(tx, uid, job, data, now):
     )
     decision = data.get("decision")
     require(decision in ("approve", "reject"), "请选择审核结果")
+    if decision == "approve":
+        require(job["deadline"] > now, "申请已截止，请驳回并通知招聘方修改时间")
     reason = field(data, "reason", "驳回原因", 500, 1 if decision == "reject" else 0)
     tx.execute(
         "INSERT INTO job_reviews(job_id,reviewer_id,decision,reason,reviewed_at) VALUES(?,?,?,?,?)",

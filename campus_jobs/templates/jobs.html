@@ -1,21 +1,23 @@
 {% extends "base.html" %}
+{% block title %}{{ {'student':'岗位大厅','employer':'我的岗位','admin':'岗位审核'}[g.user.role] }}{% endblock %}
 {% block body %}
     <section class="hero">
-        <small>CAMPUS JOBS　 /　 {{ labels[role] }}</small>
+        <div class="eyebrow">CAMPUS JOBS　/　{{ labels[role] }}</div>
         <h1>{{ dict(student='岗位大厅',employer='我的岗位',admin='岗位审核')[role] }}</h1>
-        <p>{{ dict(student='按地点和计薪方式筛选，找到与课表合拍的工作。',employer='维护岗位信息，查看审核反馈和录用进度。',admin='核对发布者、工作安排和报酬，处理待审核岗位。')[role] }}</p>
+        <p>{{ dict(student='按地点和计薪方式筛选，找到与课表合拍的工作。',employer='管理招聘信息，跟踪审核与录用进度。',admin='核对发布者、工作安排和报酬，处理待审核岗位。')[role] }}</p>
     </section>
-    <form class="filters card">
-        <label>
-            岗位名称
-            <input name="title" placeholder="搜索岗位" value="{{ filters.title }}">
+    <form class="filters card" action="/" role="search">
+        <label>岗位名称
+            <span class="with-icon">{{ icon('search') }}
+                <input name="title" placeholder="搜索岗位" value="{{ filters.title }}">
+            </span>
         </label>
-        <label>
-            工作地点
-            <input name="location" placeholder="如图书馆" value="{{ filters.location }}">
+        <label>工作地点
+            <span class="with-icon">{{ icon('loc') }}
+                <input name="location" placeholder="如图书馆" value="{{ filters.location }}">
+            </span>
         </label>
-        <label>
-            计薪方式
+        <label>计薪方式
             <select name="pay_unit">
                 <option value="">全部</option>
                 {% for k in ['hour','day'] %}
@@ -23,61 +25,70 @@
                 {% endfor %}
             </select>
         </label>
-        <label>
-            岗位编号
-            <input name="id"
-                   inputmode="numeric"
-                   placeholder="全部"
-                   value="{{ filters.id }}">
+        <label>岗位编号
+            <input name="id" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="请输入编号" value="{{ filters.id }}">
         </label>
-        {% if role=="admin" %}
-            <label>
-                审核状态
+        {% if role!="student" %}
+            <label>审核状态
                 <select name="status">
                     <option value="">全部</option>
                     {% for k in ['pending_review','approved','rejected','closed'] %}
-                        <option value="{{ k }}"
-                                {% if filters.status==k %}selected{% endif %}>{{'已驳回' if k=='rejected' else labels[k]}}</option>
+                        <option value="{{ k }}" {% if filters.status==k %}selected{% endif %}>{{'已驳回' if k=='rejected' else labels[k]}}</option>
                     {% endfor %}
                 </select>
             </label>
         {% endif %}
-        <button>筛选</button>
-        <a href="/">重置</a>
+        {% if filters.available %}<input type="hidden" name="available" value="1">{% endif %}
+        {% if filters.sort %}<input type="hidden" name="sort" value="{{ filters.sort }}">{% endif %}
+        <div class="actions">
+            <button>筛选</button>
+            <button class="plain expand" type="button" hidden aria-expanded="true">收起条件</button>
+            <a href="/">重置</a>
+        </div>
     </form>
-    <div class="row">
-        <h2>岗位列表</h2>
-        {% if role=="employer" %}
-            <a class="btn" href="/publish">＋ 发布岗位</a>
-        {% endif %}
+    <div class="row listbar">
+        <h2>岗位列表 <small>共 {{ total }} 个</small></h2>
+        <div class="actions">
+            {% if role=="student" %}
+                <a class="toggle" href="{{ url_for('index',**dict(filters,available='' if filters.available else '1')) }}" aria-label="仅看可申请" {% if filters.available %}aria-current="true"{% endif %}><span>{{ icon('check',14) }}</span>仅看可申请</a>
+            {% endif %}
+            <nav class="tabs" aria-label="岗位排序">
+                {% for key,label in [('new','最新发布'),('deadline','截止时间')] %}
+                    <a href="{{ url_for('index',**dict(filters,sort=key)) }}" {% if filters.get('sort','new')==key %}aria-current="page"{% endif %}>{{ label }}</a>
+                {% endfor %}
+            </nav>
+            {% if role=="employer" %}<a class="btn" href="/publish">＋ 发布岗位</a>{% endif %}
+        </div>
     </div>
     <div class="grid">
         {% for j in jobs %}
+            {% set link=url_for('detail',jid=j.id,**back) %}
+            {% set glyph='book' if '图书' in j.title or '读书' in j.title else ('brush' if '摄影' in j.title or '展览' in j.title else ('users' if '讲解' in j.title else ('grid' if '录入' in j.title else 'building'))) %}
             <article class="card job">
                 <div class="row">
-                    {{ status(j) }}<small>#{{ j.id }}</small>
+                    <span class="tile tile-{{ glyph }}">{{ icon(glyph,23) }}</span>
+                    {{ status(j) }}
                 </div>
-                <h2>
-                    <a href="/jobs/{{ j.id }}">{{ j.title }}</a>
-                </h2>
-                <p>{{ j.owner }} · {{ j.location }}</p>
-                <strong class="pay">{{ '%.2f'|format(j.wage_cents/100) }} 元 / {{ labels[j.pay_unit] }}</strong>
-                <p>已录用 {{ j.hired }} / {{ j.headcount }} 人</p>
+                <h2><a href="{{ link }}">{{ j.title }}</a></h2>
+                <p class="owner">{{ j.owner }}　·　#{{ j.id }}</p>
+                <strong class="pay">{{ '%.2f'|format(j.wage_cents/100) }} <small>元 / {{ labels[j.pay_unit] }}</small></strong>
+                <p class="fact">{{ icon('loc',16) }}{{ j.location }}</p>
+                <p class="fact">{{ icon('users',16) }}已录用 {{ j.hired }} / {{ j.headcount }} 人
+                    {% if role=='student' and j.applied %}<span class="mine">{{ '已投递' if j.applied=='pending' else labels[j.applied] }}</span>{% endif %}
+                </p>
                 <div class="row bottom">
-                    <small>{{ j.deadline[:16] }} 截止</small>
-                    <a href="/jobs/{{ j.id }}">查看详情 →</a>
+                    <small class="fact">{{ icon('time',15) }}{{ j.deadline[:16] }} 截止</small>
+                    <a href="{{ link }}" class="inline">查看详情{{ icon('arrow',16) }}</a>
                 </div>
             </article>
         {% else %}
-            <p class="empty">没有符合条件的岗位。</p>
+            <div class="empty">
+                <h2>没有符合条件的岗位。</h2>
+                {% if filters or page>1 %}<a href="/">清除筛选，查看全部岗位</a>
+                {% elif role=='employer' %}<a href="/publish">发布第一个岗位</a>
+                {% else %}暂时没有可显示的岗位，稍后再来看看。{% endif %}
+            </div>
         {% endfor %}
     </div>
-    <nav>
-        {% if page>1 %}
-            <a href="{{ url_for('index',page=page-1,**filters) }}">上一页</a>
-        {% endif %}
-        {% if more %}
-            <a href="{{ url_for('index',page=page+1,**filters) }}">下一页</a>
-        {% endif %}
-    </nav>
+    {{ pager('index',page,more,filters) }}
 {% endblock %}
