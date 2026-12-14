@@ -13,6 +13,48 @@ from campus_jobs.database import Database
 from campus_jobs.web import create_app
 
 
+def check_appeals(admin, student, base, password):
+    """Use a fresh browser login for the same user after their account is disabled."""
+    student.get_by_role("button", name="退出").click()
+    admin.get_by_role("link", name="账号管理").click()
+    account = admin.locator("article").filter(has_text="student")
+    account.locator("summary").click()
+    account.locator("[name=reason]").fill("请核实资料")
+    account.get_by_role("button", name="确认停用").click()
+
+    def login():
+        student.locator("[name=username]").fill("student")
+        student.locator("[name=password]").fill(password)
+        student.get_by_role("button", name="登录").click()
+
+    def submit(text):
+        student.locator("[name=reason]").fill(text)
+        student.get_by_role("button", name="提交申诉").click()
+        assert "待审核" in student.locator("main").inner_text()
+        admin.goto(base + "/appeals")
+        assert text in admin.locator("article").inner_text()
+
+    login()
+    assert "账号已停用" in student.locator("main").inner_text()
+    student.get_by_role("link", name="立即申诉").click()
+    submit("请复核我的资料")
+    admin.locator("[name=reply]").fill("请补充说明")
+    admin.get_by_role("button", name="驳回申诉").click()
+    student.get_by_role("link", name="刷新进度").click()
+    assert "请补充说明" in student.locator("main").inner_text()
+    student.set_viewport_size({"width": 390, "height": 844})
+    assert student.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    submit("已补充资料，请再次核实")
+    admin.get_by_role("button", name="通过并解除停用").click()
+    admin.get_by_role("link", name="处理记录").click()
+    assert admin.locator("article").count() == 2
+    student.get_by_role("link", name="刷新进度").click()
+    assert "账号已恢复" in student.locator("main").inner_text()
+    login()
+    student.get_by_role("link", name="我的申请").click()
+    assert "已录用" in student.locator("main").inner_text()
+
+
 def exercise(engine, name):
     with tempfile.TemporaryDirectory() as tmp:
         db = Database(Path(tmp) / "test.db")
@@ -78,10 +120,11 @@ def exercise(engine, name):
             shot(s, "result")
             a.goto(base + "/audit")
             assert "decide_application" in a.locator("main").inner_text()
+            check_appeals(a, s, base, password)
             print(
                 name,
                 browser.version,
-                "PASS: publish, review, search, apply, withdraw, reapply, accept, audit, mobile width",
+                "PASS: publish, review, search, apply, withdraw, reapply, accept, audit, mobile width, disable, appeal, reject, resubmit, restore, relogin",
             )
         finally:
             browser.close()

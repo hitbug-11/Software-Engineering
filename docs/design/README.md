@@ -30,6 +30,9 @@ flowchart TD
 | POST `/actions/apply`、`/actions/withdraw` | 学生 | 投递或撤回 |
 | POST `/actions/decide` | 招聘方 | 录用或拒绝 |
 | GET `/accounts`、`/audit`，POST `/actions/disable` | 管理员 | 管理账号、分页查看日志 |
+| GET、POST `/appeal` | 已核验身份的停用用户 | 查看本人状态或提交理由，限当前停用期间 |
+| GET `/appeals` | 管理员 | 查看待审核列表，使用 `?view=history` 查看处理记录 |
+| POST `/actions/review-appeal` | 管理员 | 传入申诉 id 和 decision（approve 或 reject），驳回时 reply 必填 |
 
 写请求携带会话绑定的 csrf 字段。对象操作传 id，审核和修改携带 revision，拒绝、关闭及停用填写 reason。成功后重定向，输入错误返回 400，未认证写入返回 401 或因令牌失效返回 403，越权返回 403，岗位不存在返回 404，存储失败返回 503。
 
@@ -38,7 +41,7 @@ flowchart TD
 - 学生大厅按审核状态和截止时间判断可见性，已满岗位仍可查看。旧接口 list_available_jobs 只返回还有名额的岗位，供命令行和既有调用方使用。
 - 管理操作在写事务内复查权限。审核和修改比对页面内容摘要，避免旧页面批准已经变更的内容。停用招聘方与关闭其已通过岗位在同一事务提交。
 - 申请沿用 ApplicationService。写事务先取得 SQLite 写锁，再检查名额和状态。成功日志与业务更新一起提交，失败后单独写入失败日志。
-- 用户、岗位、申请、审核、审计共五张表。金额以分保存。申请由学生和岗位联合唯一，录用数实时统计。字段及索引以 [schema.sql](../../campus_jobs/schema.sql) 为准。
+- 在用户、岗位、申请、审核、审计五张表的基础上，1.1.0 增加[账号申诉表](../../campus_jobs/appeals.sql)。申诉关联本次停用日志，审核决定、账号更新和成功审计同事务提交。金额以分保存。申请由学生和岗位联合唯一，录用数实时统计。字段及索引以 [schema.sql](../../campus_jobs/schema.sql) 为准。
 - 本机单进程保存会话，重启后重新登录。业务数据独立存储。若改为多进程部署，需重新设计共享会话、密钥和并发存储。
 
 ## 设计源文件

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "campus-jobs-local"
-version = "1.0.0"
+version = "1.1.0"
 description = "校园兼职信息管理平台"
 license = "MIT"
 readme = "README.md"
@@ -21,7 +21,7 @@ dev = ["coverage>=7.6", "ruff>=0.9", "build>=1"]
 include = ["campus_jobs*"]
 
 [tool.setuptools.package-data]
-campus_jobs = ["schema.sql", "templates/*.html", "static/*"]
+campus_jobs = ["schema.sql", "appeals.sql", "templates/*.html", "static/*"]
 
 [project.urls]
 Repository = "https://github.com/hitbug-11/Software-Engineering"

@@ -32,9 +32,14 @@ def snapshot(source, target):
                 or dst.execute("PRAGMA foreign_key_check").fetchall()
             ):
                 raise ValueError("数据库完整性检查失败")
+            tables = ["users", "jobs", "applications", "job_reviews", "audit_logs"]
+            if dst.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='account_appeals'"
+            ).fetchone():
+                tables.append("account_appeals")
             return {
                 t: dst.execute("SELECT count(*) FROM " + t).fetchone()[0]
-                for t in ("users", "jobs", "applications", "job_reviews", "audit_logs")
+                for t in tables
             }
         finally:
             src.close()

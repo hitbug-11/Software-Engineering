@@ -63,6 +63,7 @@
             <p class="empty">暂无申请记录。</p>
         {% endfor %}
     {% elif section=="accounts" %}
+        <p>停用后，用户可凭原账号和密码提交申诉。<a href="/appeals">查看待审核申诉（{{ g.pending_appeals }}）</a></p>
         {% for u in rows %}
             <article class="card">
                 <div class="row">
@@ -73,7 +74,7 @@
                         <summary>停用账号</summary>
                         <form method="post" action="/actions/disable">
                             {{ token(u.id) }}{{ reason("停用原因") }}
-                            <p>该账号将无法登录，其已通过的岗位将同步关闭。</p>
+                            <p>停用原因会显示给本人。该账号将无法正常登录，其已通过的岗位将同步关闭。</p>
                             <button class="danger">确认停用</button>
                         </form>
                     </details>

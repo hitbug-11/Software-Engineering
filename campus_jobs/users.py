@@ -34,6 +34,13 @@ class SessionStore:
         with self._lock:
             return self._sessions.get(token)
 
+    def revoke_all(self, user_id: int) -> None:
+        """An account reinstatement must not reactivate old browser sessions."""
+        with self._lock:
+            for token, uid in list(self._sessions.items()):
+                if uid == user_id:
+                    del self._sessions[token]
+
     def revoke(self, token: str) -> bool:
         """Revoke one session; retries and unknown tokens safely return False.
 

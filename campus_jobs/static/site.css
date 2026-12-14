@@ -439,3 +439,23 @@ footer {
         padding: 6px 8px
     }
 }
+
+.appeal-note {
+    background: #fff7e8;
+    border-left: 3px solid #d3973b;
+    padding: 12px 16px;
+    border-radius: 6px
+}
+
+.count {
+    display: inline-block;
+    font-size: 13px;
+    padding: 0 7px;
+    border-radius: 16px;
+    color: white;
+    background: #086d65
+}
+
+.stack > .btn {
+    text-align: center
+}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}账号申诉{% endblock %}
+{% block body %}
+    {% set pending = last and last.status=='pending' %}
+    <section class="card narrow stack">
+        <div>
+            <p>{{ user.username }} · 账号申诉</p>
+            <h1>账号已停用</h1>
+            {% if user.reason %}
+                <div class="appeal-note">
+                    <strong>停用原因</strong>
+                    <p class="copy">{{ user.reason }}</p>
+                    <small>{{ user.created_at }}</small>
+                </div>
+            {% endif %}
+        </div>
+        {% if last %}
+            <div>
+                <h2>申诉 #{{ last.id }}　<span class="tag {{ 'pending_review' if pending else 'rejected' }}">{{ '待审核' if pending else '已驳回' }}</span></h2>
+                <p class="copy">{{ last.reason }}</p>
+                <small>提交时间　{{ last.submitted_at }}</small>
+                {% if not pending %}
+                    <div class="appeal-note">
+                        <strong>驳回原因</strong>
+                        <p class="copy">{{ last.reply }}</p>
+                        <small>审核时间　{{ last.reviewed_at }}</small>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+        {% if pending %}
+            <p role="status">申诉已提交，请等待管理员审核。审核通过后可使用原密码重新登录。</p>
+            <a class="btn" href="/appeal">刷新进度</a>
+        {% elif compose %}
+            <form class="stack" action="/appeal" method="post">
+                {{ token() }}
+                <label>
+                    申诉理由（必填，最多 500 字）
+                    <textarea name="reason" rows="5" required maxlength="500"
+                              placeholder="请说明需要复核的情况，不要填写密码或证件号码。"></textarea>
+                </label>
+                <button>提交申诉</button>
+            </form>
+        {% else %}
+            <p>如对停用决定有异议，可提交申诉。审核期间暂时无法使用平台其他功能。</p>
+            <a class="btn" href="/appeal">{{ '重新申诉' if last else '立即申诉' }}</a>
+        {% endif %}
+        <div class="row">
+            <a href="/auth/login">返回登录</a>
+            <small>页面有效期 15 分钟，过期后请重新登录。</small>
+        </div>
+    </section>
+{% endblock %}

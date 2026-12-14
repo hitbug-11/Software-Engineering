@@ -6,6 +6,7 @@
 | 操作、备份、恢复与答辩演示 | [使用指南](guide.md) |
 | 需求范围和验收条件 | [需求说明](requirements.md) |
 | 设计、接口和 draw.io 源文件 | [系统设计](design/README.md) |
+| 账号停用与申诉 | [1.1.0 申诉操作与验收](appeals.md) |
 | 测试证据、页面截图与复测命令 | [版本验收](lab10/README.md) |
 | 提交代码与报告问题 | [贡献指南](../CONTRIBUTING.md)、[安全说明](../SECURITY.md) |
 

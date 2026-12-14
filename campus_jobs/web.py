@@ -5,6 +5,7 @@ import sqlite3
 
 from flask import Flask, flash, g, redirect, render_template, request, session, url_for
 
+from . import appeals
 from . import management as m
 from .applications import BUSINESS_TIMEZONE, current_time
 from .bootstrap import build_service
@@ -51,11 +52,13 @@ def create_app(path, clock=current_time):
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=secrets.token_bytes(32),
+        SESSION_COOKIE_NAME="campus_jobs",
         SESSION_COOKIE_SAMESITE="Lax",
         MAX_CONTENT_LENGTH=65536,
         TRUSTED_HOSTS=["localhost", "127.0.0.1"],
     )
     db = Database(path)
+    db.ensure_appeals()
     sessions = SessionStore()
     service = build_service(db, sessions, clock)
     app.jinja_env.globals.update(labels=LABELS, revision=m.revision)
@@ -73,7 +76,9 @@ def create_app(path, clock=current_time):
 
     @app.before_request
     def prepare():
-        g.now = clock().astimezone(BUSINESS_TIMEZONE).strftime("%Y-%m-%d %H:%M:%S")
+        now = clock().astimezone(BUSINESS_TIMEZONE)
+        g.timestamp = now.timestamp()
+        g.now = now.strftime("%Y-%m-%d %H:%M:%S")
         g.user = None
         g.ref = "-"
         g.logged = False
@@ -91,17 +96,20 @@ def create_app(path, clock=current_time):
                 "FORBIDDEN",
             )
         session.setdefault("csrf", secrets.token_hex(24))
-        uid = sessions.user_id(session.get("token"))
+        uid = g.actor_id
         if uid:
             with db.transaction(write=False) as tx:
                 g.user = tx.execute(
                     "SELECT id,username,display_name,contact,role FROM users WHERE id=? AND enabled=1",
                     (uid,),
                 ).fetchone()
+                if g.user and g.user["role"] == "admin":
+                    g.pending_appeals = tx.execute(
+                        "SELECT count(*) FROM account_appeals WHERE status='pending'"
+                    ).fetchone()[0]
             if not g.user:
-                sessions.revoke(session.pop("token"))
-                raise BusinessError("ACCOUNT_DISABLED", "账号已停用，请联系管理员")
-        if not g.user and request.endpoint not in ("auth", "static", None):
+                raise BusinessError("ACCOUNT_DISABLED", "账号已停用")
+        if not g.user and request.endpoint not in ("auth", "appeal", "static", None):
             if request.method == "GET":
                 return redirect(url_for("auth", mode="login"))
             raise BusinessError("NOT_AUTHENTICATED", "请先登录")
@@ -157,6 +165,8 @@ def create_app(path, clock=current_time):
                     )
             except sqlite3.Error:
                 return storage(error)
+        if error.code == "ACCOUNT_DISABLED" and g.actor_id:
+            return disabled_page()
         status = {
             "FORBIDDEN": 403,
             "ACCOUNT_DISABLED": 403,
@@ -188,8 +198,85 @@ def create_app(path, clock=current_time):
         m.require(job, "岗位不存在", "JOB_NOT_FOUND")
         return job
 
+    def disabled_page():
+        # Only reached after password verification or from a valid prior session.
+        with db.transaction(write=False) as tx:
+            user = appeals.account(tx, g.actor_id)
+            if not user or user["enabled"]:
+                return redirect("/auth/login")
+            last = appeals.latest(tx, user)
+        sessions.revoke(session.get("token"))
+        session.clear()
+        session["csrf"] = secrets.token_hex(24)
+        session["appeal"] = [user["id"], user["event"], g.timestamp + 900]
+        return render_template("appeal.html", user=user, last=last, compose=False), 403
+
+    @app.route("/appeal", methods=["GET", "POST"])
+    def appeal():
+        grant = session.get("appeal")
+        if not grant or grant[2] <= g.timestamp or g.user:
+            session.pop("appeal", None)
+            if request.method == "GET":
+                flash("请重新登录后查看申诉进度")
+                return redirect("/auth/login")
+            raise BusinessError("FORBIDDEN", "申诉页面已失效，请重新登录")
+        uid, event, _ = grant
+        g.actor_id, g.ref = uid, str(uid)
+        with db.transaction(write=request.method == "POST") as tx:
+            user = appeals.account(tx, uid)
+            if not user or event != user["event"]:
+                session.pop("appeal", None)
+                raise BusinessError("FORBIDDEN", "账号状态已变化，请重新登录")
+            if user["enabled"]:
+                session.pop("appeal", None)
+                flash("申诉已通过，账号已恢复。请重新登录。")
+                return redirect("/auth/login", 303)
+            if request.method == "POST":
+                appeals.submit(tx, user, request.form, g.now)
+                return redirect("/appeal", 303)
+            last = appeals.latest(tx, user)
+        return render_template("appeal.html", user=user, last=last, compose=True)
+
+    @app.get("/appeals")
+    def appeal_queue():
+        history = request.args.get("view") == "history"
+        page = min(number(request.args.get("page", 1)), 1000000)
+        with db.transaction(write=False) as tx:
+            actor(tx, "admin")
+            rows = tx.execute(
+                """SELECT a.*,u.username,u.role,u.display_name,d.detail AS disabled_reason,
+                          d.created_at AS disabled_at,r.username AS reviewer
+                   FROM account_appeals a JOIN users u ON u.id=a.user_id
+                   LEFT JOIN audit_logs d ON d.id=a.disable_event
+                   LEFT JOIN users r ON r.id=a.reviewer_id
+                   WHERE (a.status='pending')=?
+                   ORDER BY coalesce(a.reviewed_at,a.submitted_at) DESC,a.id DESC
+                   LIMIT 21 OFFSET ?""",
+                (not history, (page - 1) * 20),
+            ).fetchall()
+        return render_template(
+            "appeals.html",
+            rows=rows[:20],
+            more=len(rows) > 20,
+            page=page,
+            history=history,
+        )
+
+    @app.post("/actions/review-appeal")
+    def review_appeal():
+        with db.transaction() as tx:
+            reviewer, _ = actor(tx, "admin")
+            appeal_id = number(request.form.get("id"))
+            restored = appeals.review(tx, reviewer, appeal_id, request.form, g.now)
+            if restored:
+                # Drop all old logins before another request can see the enabled row.
+                sessions.revoke_all(restored)
+        flash("申诉已通过，账号已恢复" if restored else "申诉已驳回，账号仍停用")
+        return redirect("/appeals", 303)
+
     @app.route("/auth/<any(login,register):mode>", methods=["GET", "POST"])
     def auth(mode):
+        session.pop("appeal", None)
         if g.user:
             return redirect("/")
         if request.method == "POST":
@@ -210,10 +297,16 @@ def create_app(path, clock=current_time):
                     (data.get("username", "").strip(),),
                 ).fetchone()
                 g.ref = str(account["id"]) if account else "unknown"
-                uid = m.authenticate(tx, data)
+                try:
+                    uid = m.authenticate(tx, data)
+                except BusinessError as error:
+                    if error.code == "ACCOUNT_DISABLED":
+                        g.actor_id = account["id"]
+                    raise
                 m.audit(tx, uid, "login", "user", uid, "", g.now)
+                token = sessions.issue_for_authenticated_user(uid)
             session.clear()
-            session["token"] = sessions.issue_for_authenticated_user(uid)
+            session["token"] = token
             return redirect("/")
         return render_template("auth.html", mode=mode)
 

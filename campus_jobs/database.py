@@ -20,25 +20,31 @@ class Database:
             pass
         connection = self._connect()
         try:
-            schema = Path(__file__).with_name("schema.sql").read_text(
-                encoding="utf-8"
-            )
+            schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
             connection.executescript(schema)
+        finally:
+            connection.close()
+        self.ensure_appeals()
+
+    def ensure_appeals(self) -> None:
+        """Upgrade 1.0 databases in place without replacing rows or tables."""
+        connection = self._connect()
+        try:
+            migration = (
+                Path(__file__).with_name("appeals.sql").read_text(encoding="utf-8")
+            )
+            connection.executescript("BEGIN IMMEDIATE;\n" + migration + "\nCOMMIT;")
         finally:
             connection.close()
 
     def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(
-            self.path, timeout=5.0, isolation_level=None
-        )
+        connection = sqlite3.connect(self.path, timeout=5.0, isolation_level=None)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
         return connection
 
     @contextmanager
-    def transaction(
-        self, *, write: bool = True
-    ) -> Iterator[sqlite3.Connection]:
+    def transaction(self, *, write: bool = True) -> Iterator[sqlite3.Connection]:
         """Commit one outer operation, or roll back every partial change."""
         connection = self._connect()
         try:
