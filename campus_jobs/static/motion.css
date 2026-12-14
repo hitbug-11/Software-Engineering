@@ -1,0 +1,157 @@
+/* Decorative layers stay behind the content and never capture a pointer. */
+.current {
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    overflow:hidden;
+    pointer-events:none;
+    background:linear-gradient(130deg,#def5ee,#f8fbf5 49%,#e2f4f7);
+}
+.workspace .current { opacity:.56 }
+.light,.tide { position:absolute }
+.light {
+    width:72%;
+    height:90%;
+    top:-32%;
+    left:-14%;
+    background:radial-gradient(ellipse,#62dfc094 0%,#9ae4cc54 40%,transparent 70%);
+}
+.light.cool {
+    width:68%;
+    left:52%;
+    top:-28%;
+    background:radial-gradient(ellipse,#ffdf9275,#fff0c85e 36%,transparent 70%);
+}
+.tide {
+    width:135%;
+    height:88%;
+    left:-18%;
+    bottom:-8%;
+    background:url(tide.svg) center / 100% 100% no-repeat;
+}
+.tide-back { bottom:0; transform:scaleX(-1); opacity:.63 }
+
+.motion-switch {
+    gap:7px;
+    margin-left:auto;
+    min-height:36px;
+    padding:6px 11px;
+    border-radius:20px;
+    background:#ffffffb3;
+    border:1px solid #cce4de;
+    color:#466761;
+    font-size:13px;
+    white-space:nowrap;
+}
+.motion-switch[aria-pressed="true"] { color:#006b5c; background:#e9f8f3 }
+.motion-switch:hover { color:#00584b; background:#ddf3eb; border-color:#97cdc1; box-shadow:none }
+.motion-switch i {
+    display:block;
+    width:24px;
+    padding:3px;
+    background:#819491;
+    border-radius:20px;
+}
+.motion-switch i::after { content:""; display:block; width:9px; height:9px; border-radius:50%; background:white }
+.motion-switch[aria-pressed="true"] i { background:#008170 }
+.motion-switch[aria-pressed="true"] i::after { transform:translateX(9px) }
+
+@media(max-width:1050px) {
+    .workspace .motion-switch span { display:none }
+    .workspace .motion-switch { padding:6px 9px }
+}
+@media(max-width:900px) {
+    .motion-switch:not([hidden]) + .identity { margin-left:3px }
+}
+@media(max-width:700px) {
+    .workspace .motion-switch i { display:none }
+    .workspace .motion-switch { width:36px; padding:0 }
+    .workspace .motion-switch[aria-pressed="false"] { color:#687a78; background:#f4f5f5 }
+    .light { width:95% }
+    .tide { width:155%; left:-26% }
+}
+@media(max-width:360px) {
+    .workspace .bar { gap:4px }
+    .workspace .brand { font-size:16px }
+    .workspace .signout { padding-inline:4px }
+    .workspace .identity span { max-width:3.5em }
+}
+
+/* Infinite loops start only when the system and the individual permit them. */
+@media screen and (prefers-reduced-motion:no-preference) {
+    .motion .light { animation:light-drift 18s ease-in-out infinite alternate }
+    .motion .cool { animation:light-drift 22s -11s ease-in-out infinite alternate-reverse }
+    .motion .tide-front { animation:flow 19s ease-in-out infinite alternate }
+    .motion .tide-back { animation:undertow 25s -8s ease-in-out infinite alternate }
+    .motion .cloud { animation:clouds 17s -5s ease-in-out infinite alternate }
+    .motion .cloud.far { animation-duration:25s; animation-direction:alternate-reverse }
+    .motion .cloud.middle { animation-duration:13s; animation-delay:-9s }
+    .motion .flock { animation:soar 14s -5s ease-in-out infinite alternate }
+    .motion .swallow { animation:soar 18s -5s ease-in-out infinite alternate-reverse }
+    .motion .glider { animation:glide 6s ease-in-out infinite; transform-origin:193px 37px }
+    .motion .pennant { animation:flutter 2.9s ease-in-out infinite alternate; transform-origin:475px 27px }
+    .motion .sun-halo { animation:sunlight 6s ease-in-out infinite alternate; transform-origin:690px 105px }
+    .motion .ripples { animation:wave 5s ease-in-out infinite alternate }
+    .motion .back { animation:wave 7s -2s ease-in-out infinite alternate-reverse }
+    .motion .glint { animation:gleam 5.5s ease-in-out infinite; transform-box:fill-box; transform-origin:center }
+    .motion .glint.late { animation-delay:-2s }
+    .motion .notice,.motion .warning { animation:enter .24s ease-out }
+    .motion .welcome,.motion main > .narrow,.motion .inbox,.motion .hero { animation:enter .32s ease-out }
+    .motion .job { animation:arrive .32s ease-out backwards }
+    .motion .job:nth-child(3n+2) { animation-delay:.045s }
+    .motion .job:nth-child(3n+3) { animation-delay:.09s }
+    .motion .job,.motion button,.motion .btn,.motion .tile,.motion .inline svg,.motion .primary svg,
+    .motion nav a,.motion .toggle span,.motion input,.motion select,.motion textarea {
+        transition:box-shadow .22s ease,border-color .22s ease,transform .22s ease,background-color .2s ease;
+    }
+    .motion button:not(.reveal):not(:disabled):active,.motion .btn:active { transform:scale(.975) }
+    .motion .job:focus-within .inline svg { transform:translateX(3px) }
+    .motion .with-icon:focus-within > svg { color:#007769 }
+    @media(hover:hover) and (pointer:fine) {
+        .motion .job:hover { transform:translateY(-4px) }
+        .motion .job:hover .tile { transform:rotate(-5deg) scale(1.06) }
+        .motion .job:hover .inline svg,.motion .primary:hover svg { transform:translateX(4px) }
+        .motion button.primary:hover,.motion .btn:hover { transform:translateY(-2px) }
+    }
+    .motion-paused body * { animation-play-state:paused !important }
+}
+@keyframes light-drift {
+    from { transform:translate(-4%,0) }
+    to { transform:translate(28%,36%) scale(1.07) }
+}
+@keyframes flow {
+    0% { transform:translate(-8%,-6%) }
+    50% { transform:translate(0,6%) }
+    100% { transform:translate(9%,-4%) }
+}
+@keyframes undertow {
+    from { transform:translate(10%,7%) scaleX(-1) }
+    to { transform:translate(-9%,0) scaleX(-1) }
+}
+@keyframes clouds { from { transform:translateX(-32px) } to { transform:translateX(45px) } }
+@keyframes soar {
+    from { transform:translate(-48px,6px) }
+    45% { transform:translate(-4px,-12px) }
+    to { transform:translate(47px,7px) }
+}
+@keyframes glide {
+    0%,100% { transform:translate(0,0) rotate(-1deg) }
+    45% { transform:translate(4px,-7px) rotate(4deg) }
+    75% { transform:translate(1px,-3px) rotate(-3deg) }
+}
+@keyframes flutter { to { transform:skewY(-8deg) scaleX(.83) } }
+@keyframes sunlight { to { transform:scale(1.14); opacity:.26 } }
+@keyframes wave {
+    from { transform:translateX(-12px); opacity:.86 }
+    to { transform:translateX(16px); opacity:.44 }
+}
+@keyframes gleam {
+    0%,65%,100% { transform:scale(.35); opacity:.18 }
+    82% { transform:scale(1); opacity:.95 }
+}
+@keyframes enter { from { opacity:.75; transform:translateY(6px) } }
+@keyframes arrive { from { opacity:.6; translate:0 7px } }
+@media print {
+    .current,.motion-switch { display:none }
+    body,.guest { background:white }
+}

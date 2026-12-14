@@ -2,6 +2,7 @@
 {% block title %}{{ {'student':'岗位大厅','employer':'我的岗位','admin':'岗位审核'}[g.user.role] }}{% endblock %}
 {% block body %}
     <section class="hero">
+        {% include "landscape.html" %}
         <div class="eyebrow">CAMPUS JOBS　/　{{ labels[role] }}</div>
         <h1>{{ dict(student='岗位大厅',employer='我的岗位',admin='岗位审核')[role] }}</h1>
         <p>{{ dict(student='按地点和计薪方式筛选，找到与课表合拍的工作。',employer='管理招聘信息，跟踪审核与录用进度。',admin='核对发布者、工作安排和报酬，处理待审核岗位。')[role] }}</p>
@@ -41,7 +42,7 @@
         {% if filters.available %}<input type="hidden" name="available" value="1">{% endif %}
         {% if filters.sort %}<input type="hidden" name="sort" value="{{ filters.sort }}">{% endif %}
         <div class="actions">
-            <button>筛选</button>
+            <button>{{ icon("filter",17) }}筛选</button>
             <button class="plain expand" type="button" hidden aria-expanded="true">收起条件</button>
             <a href="/">重置</a>
         </div>
@@ -65,12 +66,12 @@
             {% set link=url_for('detail',jid=j.id,**back) %}
             {% set glyph='book' if '图书' in j.title or '读书' in j.title else ('brush' if '摄影' in j.title or '展览' in j.title else ('users' if '讲解' in j.title else ('grid' if '录入' in j.title else 'building'))) %}
             <article class="card job">
-                <div class="row">
-                    <span class="tile tile-{{ glyph }}">{{ icon(glyph,23) }}</span>
+                <div class="job-heading">
+                    <span class="tile tile-{{ glyph }}">{{ icon(glyph,24) }}</span>
+                    <h2><a href="{{ link }}">{{ j.title }}</a></h2>
+                    <p class="owner">{{ j.owner }}　·　#{{ j.id }}</p>
                     {{ status(j) }}
                 </div>
-                <h2><a href="{{ link }}">{{ j.title }}</a></h2>
-                <p class="owner">{{ j.owner }}　·　#{{ j.id }}</p>
                 <strong class="pay">{{ '%.2f'|format(j.wage_cents/100) }} <small>元 / {{ labels[j.pay_unit] }}</small></strong>
                 <p class="fact">{{ icon('loc',16) }}{{ j.location }}</p>
                 <p class="fact">{{ icon('users',16) }}已录用 {{ j.hired }} / {{ j.headcount }} 人

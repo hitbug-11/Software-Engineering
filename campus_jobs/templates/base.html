@@ -7,6 +7,8 @@
         <title>{% block title %}校园兼职{% endblock %} · 校园职集</title>
         <link rel="icon" href="/static/mark.svg">
         <link rel="stylesheet" href="/static/site.css">
+        <link rel="stylesheet" href="/static/motion.css">
+        <script defer src="/static/motion.js"></script>
         <script defer src="/static/forms.js"></script>
     </head>
     <body class="{{ 'guest' if not g.user else 'workspace' }}">
@@ -48,6 +50,12 @@
             'employer':[('/','我的岗位'),('/publish','发布岗位'),('/applications','申请处理')],
             'admin':[('/','岗位审核'),('/accounts','账号管理'),('/appeals','申诉审核'),('/audit','操作日志')]
         } %}
+        <div class="current" aria-hidden="true">
+            <div class="light"></div>
+            <div class="light cool"></div>
+            <div class="tide tide-front"></div>
+            <div class="tide tide-back"></div>
+        </div>
         <header>
             <div class="wrap bar">
                 <a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">校园职集</a>
@@ -57,6 +65,16 @@
                             <a href="{{ link }}" {% if request.path==link or (link=='/' and request.endpoint=='detail') %}aria-current="page"{% endif %}>{{ title }}{% if link=='/appeals' and g.pending_appeals %} <span class="count">{{ g.pending_appeals }}</span>{% endif %}</a>
                         {% endfor %}
                     </nav>
+                {% else %}
+                    <small class="platform">校园兼职信息管理平台</small>
+                {% endif %}
+                <button class="motion-switch" type="button" aria-label="页面动效" aria-pressed="false" hidden>
+                    <svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                        <path d="M2 6q4-4 8 0t8 0M2 10q4-4 8 0t8 0M2 14q4-4 8 0t8 0"/>
+                    </svg>
+                    <span>动效</span><i aria-hidden="true"></i>
+                </button>
+                {% if g.user %}
                     {% set name = g.user.display_name or g.user.username %}
                     <a class="identity" href="/profile" title="个人资料 · {{ name }}">
                         <b>{{ name[0]|upper }}</b>
@@ -65,8 +83,6 @@
                     <form method="post" action="/logout">
                         {{ token() }}<button class="plain signout">{{ icon('exit',16) }}退出</button>
                     </form>
-                {% else %}
-                    <small class="platform">校园兼职信息管理平台</small>
                 {% endif %}
             </div>
         </header>

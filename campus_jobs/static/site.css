@@ -1,12 +1,12 @@
 :root {
-    --ink: #132f39;
+    --ink: #122f39;
     --text: #435b65;
     --muted: #556e78;
     --green: #006b5c;
     --line: #dce6e5;
     --soft: #e2f5ed;
     --mist: #f4f8f8;
-    --shadow: 0 4px 14px #143c4406;
+    --shadow: 0 8px 25px #134e5009, 0 2px 4px #134e5005;
 }
 * { box-sizing: border-box }
 body {
@@ -14,7 +14,8 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    background: var(--mist);
+    background: #f1f8f7;
+    isolation: isolate;
     color: var(--ink);
     font: 15px/1.65 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
     overflow-wrap: anywhere;
@@ -40,7 +41,8 @@ a:hover { text-decoration: underline; text-underline-offset: 4px }
 .actions { gap: 16px }
 .inline,.fact { gap: 7px }
 .fact svg { color: #608782 }
-header { background: white; border-bottom: 1px solid var(--line) }
+header { background: #ffffffdb; border-bottom: 1px solid #00645c14 }
+.brand img { box-shadow:0 4px 10px #04695620; border-radius:12px }
 .bar { min-height: 76px; padding: 12px 0; gap: 18px }
 .brand { font-size: 21px; font-weight: 750; color: #123b3c; letter-spacing: 1px; gap: 10px }
 .brand:hover,.btn:hover,nav a:hover,.identity:hover { text-decoration:none }
@@ -74,16 +76,15 @@ textarea { resize:vertical }
 .with-icon input { padding-left:40px }
 button,.btn {
     display:inline-flex; align-items:center; justify-content:center; gap:8px;
-    background:var(--green); border:1px solid transparent; color:#fff; font-weight:600;
+    background:linear-gradient(112deg,#007e6c,#006356); border:1px solid transparent; color:#fff; font-weight:600;
     padding-inline:20px; cursor:pointer; line-height:1.45;
-    transition: background .16s ease, box-shadow .16s ease;
 }
-button:hover,.btn:hover { background:#00574e }
+button:hover,.btn:hover { background:#005f51; box-shadow:0 5px 14px #005e5224 }
 button:disabled { cursor:not-allowed; opacity:.45 }
 button.danger { background:#fef4f2; color:#a4382b; border-color:#f5cdc7 }
 button.danger:hover { background:#ffe5de }
 .plain,button.reveal { background:transparent; color:var(--text); padding:6px 9px; min-height:36px; font-size:14px }
-.plain:hover,button.reveal:hover { background:#ecf5f2 }
+.plain:hover,button.reveal:hover { background:#ecf5f2; box-shadow:none }
 .notice,.warning,.hint,.appeal-note { padding:14px 16px; border-radius:10px; font-size:14px }
 .notice { display:flex; align-items:center; gap:9px; background:#dcf5e9; color:#155843; margin-bottom:20px }
 .warning { color:#9d382e; background:#ffefea }
@@ -119,24 +120,36 @@ td:last-child { max-width:320px }
 .toolbar input,.toolbar select { margin:0 }
 
 /* Entry page */
-.guest { background:linear-gradient(155deg,#ecf6f4 0%,#f8faf9 51%,#e9f3ef 100%) }
+.guest { background:#e8f7f3 }
 .guest main { display:grid; grid-template-columns:minmax(0,1fr); align-content:center; padding-block:36px }
 .guest .narrow { width:min(100%,620px) }
 .platform { border-left:1px solid #d5e1e0; padding-left:18px; font-size:14px }
 .welcome {
     display:grid; grid-template-columns:1.08fr 1fr; width:min(100%,1060px); margin:auto;
-    background:white; border-radius:26px; border:1px solid #d6e6e2;
-    box-shadow:0 22px 65px #1640380e,0 2px 8px #18443c05; overflow:hidden;
+    background:white; border-radius:28px; border:1px solid #fff;
+    box-shadow:0 26px 76px -18px #13565332,0 4px 14px #16403809; overflow:hidden;
 }
-.intro { background:url(campus.svg) bottom center / 125% auto no-repeat, #c5ebe5; padding:56px 9% 250px; color:#123f42 }
+.intro,.hero { position:relative; overflow:hidden; isolation:isolate }
+.intro { display:flex; flex-direction:column; background:linear-gradient(145deg,#def8f0,#bfebe7 64%,#c5ebe5); padding:56px 9% 242px; color:#103e3f }
+.scenery { position:absolute; bottom:0; z-index:-1; pointer-events:none }
+.intro .scenery { width:130%; left:-15%; mask-image:linear-gradient(transparent,black 16%) }
+.campus-art { display:block; width:100%; height:auto }
+.plane { display:block; position:absolute; overflow:visible; pointer-events:none; z-index:-1 }
+.intro .plane { position:relative; order:1; width:32%; margin:-4px 0 0 auto }
+.intro em { position:relative; font-style:normal; color:#007567 }
+.intro em::after { content:""; position:absolute; height:.2em; bottom:.07em; left:-4%; right:-4%; background:#ffda77; border-radius:48%; transform:rotate(-4deg); z-index:-1 }
 .eyebrow { color:#106556; display:flex; align-items:center; gap:10px; font:700 12px/1.6 system-ui,sans-serif; letter-spacing:2px; margin-bottom:12px }
 .eyebrow::before { content:""; width:28px; height:3px; border-radius:2px; background:#14806b }
-.intro h1 { font-size:clamp(29px,3.1vw,40px); line-height:1.45; margin:14px 0 }
-.intro p,.hero p { color:#35635e; font-size:16px }
+.intro h1 { font-size:clamp(29px,3.3vw,43px); line-height:1.42; letter-spacing:-.025em; margin:14px 0 }
+.intro p,.hero p { color:#35635e; font-size:16px; text-wrap:balance }
 .login { padding:46px 12%; align-self:center; gap:20px }
 .login h2 { font-size:29px; margin-bottom:10px }
 .login input { min-height:48px }
-.login .primary { min-height:48px; font-size:16px }
+.login .primary { min-height:48px; font-size:16px; box-shadow:0 6px 16px #00685824 }
+.login .primary:hover { box-shadow:0 8px 20px #00685835 }
+.demo-hint { padding:13px 15px; border:1px solid #d9eeea; border-radius:12px; background:#f1f9f7; color:var(--green); display:flex; gap:9px }
+.demo-hint svg { margin-top:3px }
+.demo-hint small { color:#416961; line-height:1.75 }
 #password { padding-right:48px }
 button.reveal { position:absolute; right:6px; top:50%; transform:translateY(-50%) }
 .reveal[aria-pressed="false"] svg:last-child,.reveal[aria-pressed="true"] svg:first-child { display:none }
@@ -150,10 +163,16 @@ button.reveal { position:absolute; right:6px; top:50%; transform:translateY(-50%
 /* Jobs */
 .filters .expand { display:none }
 .hero {
-    padding:30px 36px 34px; border-radius:20px;
-    background:linear-gradient(90deg,#ddf3ed 0%,#dcf3ed calc(100% - 440px),transparent calc(100% - 308px)),
-               url(campus.svg) right center / auto 100% no-repeat,#ddf3ed;
+    padding:30px 36px 34px; border-radius:22px;
+    background:linear-gradient(115deg,#d0f0e8,#e3f7ed 40%,#c5ebe5 83%);
+    box-shadow:inset 0 0 0 1px #006b5c0a;
 }
+.hero .scenery {
+    width:48%; max-width:442px; right:0;
+    mask-image:linear-gradient(90deg,transparent,black 26%),linear-gradient(0deg,black 93%,transparent);
+    mask-composite:intersect;
+}
+.hero .plane { width:155px; right:min(43%,420px); top:16% }
 .hero h1 { font-size:34px; margin-bottom:8px; color:#103e3f }
 .hero .eyebrow { margin-bottom:7px }
 .hero p { width:55% }
@@ -171,9 +190,14 @@ button.reveal { position:absolute; right:6px; top:50%; transform:translateY(-50%
 .toggle span { display:grid; place-items:center; width:17px; height:17px; color:transparent; background:white; border:1px solid #a4b8b8; border-radius:5px }
 .toggle[aria-current] span { background:var(--green); border-color:var(--green); color:white }
 .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px }
-.job { display:flex; flex-direction:column; margin:0; padding:22px; position:relative; transition:box-shadow .2s ease,border-color .2s ease }
-.job:hover,.job:focus-within { border-color:#8fc9bb; box-shadow:0 9px 24px #0759520c }
-.job h2 { margin:15px 0 5px }
+.job { display:flex; flex-direction:column; margin:0; padding:22px; position:relative }
+.job:hover,.job:focus-within { border-color:#8bc8ba; box-shadow:0 12px 28px -6px #07595224 }
+.job-heading { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:3px 12px; flex:1; align-content:start }
+.job-heading .tile { grid-row:1/3; pointer-events:none }
+.job-heading .owner { grid-column:2/-1; line-height:1.5 }
+.job-heading .tag { grid-area:1/3; justify-self:end; font-size:12px; padding:3px 9px }
+.job-heading .tag.pending_review { font-size:11.5px }
+.job h2 { margin:0; font-size:19px }
 .job h2 a { color:var(--ink) }
 .job h2 a::after { content:""; position:absolute; inset:0; border-radius:17px }
 .job h2 a:hover { text-decoration:none; color:var(--green) }
@@ -185,18 +209,19 @@ button.reveal { position:absolute; right:6px; top:50%; transform:translateY(-50%
 .tile-building { background:#e6f0ff; color:#356ba6 }
 .pay { font-size:23px; font-weight:700; font-variant-numeric:tabular-nums; color:#006d5d; line-height:1.45 }
 .pay small { color:inherit; font-size:14px; font-weight:500 }
-.job .pay { margin-block:14px 8px }
+.job .pay { margin-block:17px 8px; font-size:25px; letter-spacing:-.02em }
 .job .fact { font-size:14px; line-height:1.8 }
 .job small.fact { font-size:12.5px }
 .job .bottom { margin-top:16px; padding-top:13px; gap:6px }
-.job .owner { flex:1 }
+
 @media(max-width:1050px) {
     .grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
     .bar { gap:10px }
     .bar nav { margin:0 }
     .bar nav a { padding:7px 10px }
-    .hero { background:linear-gradient(90deg,#ddf3ed 0%,#dcf3ed 43%,transparent 65%),url(campus.svg) right bottom / 58% auto no-repeat,#c5ebe5 }
-    .intro { padding-inline:7% }
+    .hero .scenery { width:54% }
+    .hero .plane { width:110px; right:47% }
+    .intro { padding:50px 7% 210px }
 }
 @media(max-width:900px) {
     .bar nav { order:3; flex-basis:100%; gap:5px }
@@ -204,12 +229,17 @@ button.reveal { position:absolute; right:6px; top:50%; transform:translateY(-50%
     .filters { display:grid; grid-template-columns:1fr 1fr }
     .filters label,.filters label:first-child,.filters label:nth-child(2) { min-width:0 }
     .login { padding:36px 8% }
-    .intro { padding-bottom:185px }
+    .intro { padding-bottom:196px }
+    .hero .scenery { max-width:402px }
+    .hero .plane { width:85px; top:10%; right:48% }
+    .hero p { width:50% }
     .hero { padding:24px }
 }
 @media(max-width:700px) {
     .welcome,.grid { grid-template-columns:minmax(0,1fr) }
-    .hero,.intro { padding:18px 20px 36vw; background: #c5ebe5 url(campus.svg) center bottom / 100% auto no-repeat }
+    .hero,.intro { padding:18px 20px 36vw; background:#c5ebe5 }
+    .hero .scenery,.intro .scenery { width:100%; max-width:none; left:0; mask-image:none }
+    .hero .plane,.intro .plane { position:absolute; margin:0; top:9px; bottom:auto; right:5%; width:min(26%,120px) }
     .intro h1,.hero h1 { font-size:26px; margin:5px 0 }
     .intro h1 { font-size:24px }
     .intro p,.hero p { width:100%; font-size:14px }
@@ -222,9 +252,12 @@ button.reveal { position:absolute; right:6px; top:50%; transform:translateY(-50%
     .identity span { max-width:6em }
     .bar { min-height:62px; gap:6px }
     .bar form { padding-left:4px }
+    .job-heading { gap:3px 9px }
+    .job h2 { font-size:18px }
+    .job-heading .tile { width:39px; height:39px }
     .bar nav { gap:2px }
     .bar nav a { font-size:14px; padding:7px }
-    .platform { font-size:12px; padding-left:8px; margin-left:4px }
+    .platform { display:none }
     .actions { gap:12px }
     .listbar .actions { flex-wrap:wrap; width:100%; justify-content:space-between }
     .listbar { gap:10px }
@@ -233,7 +266,7 @@ button.reveal { position:absolute; right:6px; top:50%; transform:translateY(-50%
     .grid { gap:14px }
     .filters { margin:14px 0 22px; gap:10px 12px; padding:15px }
     .filters .actions { justify-content:space-between; grid-column:1/-1 }
-    .filters .actions button { flex:1 }
+    .filters .actions button { flex:1; padding-inline:12px; white-space:nowrap }
     .filters .expand { display:inline-flex }
     .filters.folded > label:not(:first-child) { display:none }
     .filters.folded > label:first-child { grid-column:1/-1 }
@@ -286,4 +319,15 @@ button.reveal { position:absolute; right:6px; top:50%; transform:translateY(-50%
     .profile-grid { grid-auto-flow:row; grid-template-columns:minmax(0,1fr); gap:13px; margin-top:12px }
     .profile-form .row { gap:7px }
     .profile-form .actions button { flex:1 }
+}
+
+
+@media(max-width:375px) {
+    .bar .identity span { max-width:4em }
+    .intro .plane,.hero .plane { width:20%; top:4px }
+    .hero .eyebrow { letter-spacing:1px }
+    .filters .actions button { padding-inline:8px }
+    .job-heading .tile { grid-row:1; width:36px; height:36px }
+    .job-heading .owner { grid-column:1/-1; margin-top:5px }
+    .job-heading h2 { font-size:17px }
 }

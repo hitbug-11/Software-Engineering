@@ -55,6 +55,34 @@ def check_appeals(admin, student, base, password):
     assert "已录用" in student.locator("main").inner_text()
 
 
+def check_motion(page):
+    """Check the moving artwork, persistent preference and live OS override."""
+    toggle = page.get_by_role("button", name="页面动效")
+    page.emulate_media(reduced_motion="no-preference")
+    toggle.wait_for()
+    wave = page.locator(".tide-front")
+    start = wave.evaluate("el => getComputedStyle(el).transform")
+    page.wait_for_function(
+        "first => getComputedStyle(document.querySelector('.tide-front')).transform !== first",
+        arg=start,
+    )
+    assert toggle.get_attribute("aria-pressed") == "true"
+    toggle.click()
+    assert toggle.get_attribute("aria-pressed") == "false"
+    page.wait_for_function("() => document.getAnimations().length === 0", timeout=1500)
+    page.reload()
+    assert toggle.get_attribute("aria-pressed") == "false"
+    assert wave.evaluate("el => getComputedStyle(el).animationName") == "none"
+    toggle.click()
+    assert wave.evaluate("el => getComputedStyle(el).animationName") == "flow"
+    page.emulate_media(reduced_motion="reduce")
+    toggle.wait_for(state="hidden")
+    page.wait_for_function("() => document.getAnimations().length === 0", timeout=1500)
+    page.emulate_media(reduced_motion="no-preference")
+    toggle.wait_for()
+    assert toggle.get_attribute("aria-pressed") == "true"
+
+
 def check_layout(browser, base, password):
     """Measure the full document, allowing scroll within individual tables."""
     widths = (1390, 1024, 768, 430, 390, 360, 320)
@@ -71,6 +99,9 @@ def check_layout(browser, base, password):
             actual = page.evaluate("document.documentElement.scrollWidth")
             print(label, width, actual)
             assert actual == width, (label, width, actual)
+            if label in ("student", "employer", "admin"):
+                search = page.get_by_role("button", name="筛选", exact=True)
+                assert search.bounding_box()["height"] < 50, (label, width, "wrapped button")
 
     for role, paths in views.items():
         page = browser.new_page()
@@ -111,16 +142,23 @@ def exercise(engine, name):
 
             def shot(page, key):
                 if name == "Chrome":
-                    path = Path("docs/images/v1.3") / (key + ".png")
+                    path = Path("docs/images/v1.4") / (key + ".png")
                     path.parent.mkdir(parents=True, exist_ok=True)
-                    page.evaluate(
-                        "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
-                    )
-                    page.screenshot(
-                        path=str(path),
-                        full_page=key not in ("mobile", "student-mobile"),
-                        animations="disabled",
-                    )
+                    # Match the viewport to desktop content so the fixed scenery
+                    # also fills the bottom of a long full-page screenshot.
+                    size = page.viewport_size
+                    height = page.evaluate("document.documentElement.scrollHeight")
+                    desktop = size["width"] > 700
+                    if desktop:
+                        page.set_viewport_size({**size, "height": height})
+                    try:
+                        page.evaluate(
+                            "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
+                        )
+                        page.screenshot(path=str(path), full_page=desktop, animations="disabled")
+                    finally:
+                        if desktop:
+                            page.set_viewport_size(size)
 
             for role in ("employer", "admin", "student"):
                 page = browser.new_page(viewport={"width": 1360, "height": 920})
@@ -128,6 +166,7 @@ def exercise(engine, name):
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(base)
                 if role == "student":
+                    check_motion(page)
                     shot(page, "login")
                     page.get_by_role("button", name="显示密码").click()
                     assert page.locator("#password").get_attribute("type") == "text"
@@ -242,7 +281,7 @@ def exercise(engine, name):
             print(
                 name,
                 browser.version,
-                "PASS: role profiles, optional fields, phone and email, login retry, mobile search, back filters, availability, application filters, publish, review queue, search, apply, withdraw, reapply, accept, audit, mobile width, disable, appeal, reject, resubmit, restore, relogin",
+                "PASS: moving backdrop, motion preference, reduced motion, role profiles, optional fields, phone and email, login retry, mobile search, back filters, availability, application filters, publish, review queue, search, apply, withdraw, reapply, accept, audit, mobile width, disable, appeal, reject, resubmit, restore, relogin",
             )
         finally:
             browser.close()

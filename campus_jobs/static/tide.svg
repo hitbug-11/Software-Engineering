@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 800" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="foam" x1="0" x2="1" y1="0" y2=".4">
+      <stop stop-color="#70d5bb" stop-opacity=".34"/>
+      <stop offset=".43" stop-color="#aeebd6" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#58b9dc" stop-opacity=".33"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#fff" stop-opacity=".94"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".84"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 92C319 33 375 467 796 447S1263 96 1600 223V800H0Z" fill="url(#foam)"/>
+  <path d="M0 232C361 119 439 624 835 549S1264 154 1600 311V800H0Z" fill="url(#foam)" opacity=".66"/>
+  <g stroke="url(#edge)" stroke-width="1.5">
+    <path d="M0 92C319 33 375 467 796 447S1263 96 1600 223"/>
+    <path d="M0 130C329 58 392 506 805 468S1264 114 1600 242" opacity=".8"/>
+    <path d="M0 163C339 73 405 543 815 491S1267 123 1600 267" opacity=".6"/>
+    <path d="M0 197C346 99 423 586 825 520S1266 134 1600 291" opacity=".45"/>
+  </g>
+</svg>

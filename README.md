@@ -6,11 +6,11 @@
 
 面向校园兼职的本地 Web 应用。学生查找岗位并跟踪申请，招聘方发布岗位并处理投递，管理员审核信息和管理账号。采用 Flask、Jinja 与 SQLite，浏览器直接使用，无需单独安装数据库服务或构建前端。
 
-[使用指南](docs/guide.md) · [需求](docs/requirements.md) · [架构与接口](docs/design/README.md) · [1.3.0 测试与截图](docs/v1.3/README.md) · [参与开发](CONTRIBUTING.md)
+[使用指南](docs/guide.md) · [需求](docs/requirements.md) · [架构与接口](docs/design/README.md) · [1.4.0 测试与截图](docs/v1.4/README.md) · [参与开发](CONTRIBUTING.md)
 
-![学生岗位大厅](docs/images/v1.3/jobs.png)
+![学生岗位大厅](docs/images/v1.4/jobs.png)
 
-[登录页](docs/images/v1.3/login.png) · [手机岗位大厅](docs/images/v1.3/mobile.png) · [管理员审核](docs/images/v1.3/review.png) · [申请结果](docs/images/v1.3/result.png)
+[登录页](docs/images/v1.4/login.png) · [手机岗位大厅](docs/images/v1.4/mobile.png) · [管理员审核](docs/images/v1.4/review.png) · [申请结果](docs/images/v1.4/result.png)
 
 ## 快速体验
 
