@@ -14,6 +14,11 @@
             <input type="hidden" name="csrf" value="{{ session.csrf }}">
             {% if id %}<input type="hidden" name="id" value="{{ id }}">{% endif %}
         {% endmacro %}
+        {% macro contacts(phone, email, previous) %}
+            {% if phone %}<span class="fact">{{ icon('phone',16) }}手机号　{{ phone }}</span>{% endif %}
+            {% if email %}<span class="fact">{{ icon('mail',16) }}邮箱　{{ email }}</span>{% endif %}
+            {% if not phone and not email %}<span class="fact">{{ previous or '未填写联系方式' }}</span>{% endif %}
+        {% endmacro %}
         {% macro reason(label) %}
             <label>{{ label }}（必填）<input name="reason" required maxlength="500"></label>
         {% endmacro %}

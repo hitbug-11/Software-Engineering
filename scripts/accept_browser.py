@@ -85,6 +85,8 @@ def check_layout(browser, base, password):
             page.locator("[name=password]").fill(password)
             page.get_by_role("button", name="登录").click()
             page.locator(".identity").wait_for()
+            page.goto(base + "/profile")
+            measure(page, role + "-profile")
             for path, label in paths.items():
                 response = page.goto(base + path)
                 assert response.ok and page.url == base + path, (label, page.url)
@@ -109,13 +111,15 @@ def exercise(engine, name):
 
             def shot(page, key):
                 if name == "Chrome":
-                    path = Path("docs/images/v1.2") / (key + ".png")
+                    path = Path("docs/images/v1.3") / (key + ".png")
                     path.parent.mkdir(parents=True, exist_ok=True)
                     page.evaluate(
                         "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
                     )
                     page.screenshot(
-                        path=str(path), full_page=key != "mobile", animations="disabled"
+                        path=str(path),
+                        full_page=key not in ("mobile", "student-mobile"),
+                        animations="disabled",
                     )
 
             for role in ("employer", "admin", "student"):
@@ -139,6 +143,33 @@ def exercise(engine, name):
                 pages[role] = page
             e, a, s = [pages[k] for k in ("employer", "admin", "student")]
 
+            for role, page in pages.items():
+                page.locator(".identity").click()
+                assert page.locator("[name=display_name]").input_value()
+                assert page.locator("[name=organization]").input_value()
+                assert page.locator("[name=email]").input_value() == role + "@example.invalid"
+                assert page.locator("[name=major]").count() == (role == "student")
+                shot(page, role + "-profile")
+                if role == "student":
+                    page.set_viewport_size({"width": 390, "height": 1100})
+                    shot(page, "student-mobile")
+                    page.locator("[name=email]").fill("")
+                    page.get_by_role("button", name="保存资料").click()
+                    assert page.locator("[name=phone]").evaluate("el => !el.validity.valid")
+                    page.locator("[name=phone]").fill("13800000000")
+                    page.get_by_role("button", name="保存资料").click()
+                    assert "个人资料已保存" in page.locator("main").inner_text()
+                    page.reload()
+                    assert page.locator("[name=phone]").input_value() == "13800000000"
+                    assert not page.locator("[name=email]").input_value()
+                    page.locator("[name=phone]").fill("")
+                    page.locator("[name=email]").fill("student@example.invalid")
+                    page.get_by_role("button", name="保存资料").click()
+                    assert "个人资料已保存" in page.locator("main").inner_text()
+                    page.set_viewport_size({"width": 1360, "height": 920})
+                page.goto(base)
+            assert "图书馆读者服务部" in s.locator("main").inner_text()
+            assert "周老师" not in s.locator("main").inner_text()
             shot(s, "jobs")
             for page in (e, a, s):
                 page.set_viewport_size({"width": 390, "height": 844})
@@ -211,7 +242,7 @@ def exercise(engine, name):
             print(
                 name,
                 browser.version,
-                "PASS: login retry, mobile search, back filters, availability, application filters, publish, review queue, search, apply, withdraw, reapply, accept, audit, mobile width, disable, appeal, reject, resubmit, restore, relogin",
+                "PASS: role profiles, optional fields, phone and email, login retry, mobile search, back filters, availability, application filters, publish, review queue, search, apply, withdraw, reapply, accept, audit, mobile width, disable, appeal, reject, resubmit, restore, relogin",
             )
         finally:
             browser.close()

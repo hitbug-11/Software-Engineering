@@ -3,21 +3,7 @@
 {% block title %}{{ titles[section] }}{% endblock %}
 {% block body %}
     {% if section=="profile" %}
-        {% set form = form or {} %}
-        <form class="card narrow stack" method="post" action="/actions/profile">
-            {{ token() }}
-            <h1>个人资料</h1>
-            <p>{{ g.user.username }} · {{ labels[role] }}　以下资料均必填</p>
-            {% if error %}<p class="warning" role="alert">{{ error }}</p>{% endif %}
-            {% if return_job %}<input type="hidden" name="return_job" value="{{ return_job }}">{% endif %}
-            <label>姓名或单位名称
-                <input required name="display_name" maxlength="50" value="{{ form.get('display_name',g.user.display_name or '') }}">
-            </label>
-            <label>联系方式
-                <input required name="contact" minlength="5" maxlength="50" value="{{ form.get('contact',g.user.contact or '') }}">
-            </label>
-            <button>{{ '保存并返回岗位' if return_job else '保存资料' }}</button>
-        </form>
+        {% include "profile.html" %}
     {% else %}
         {% set choices = {
           'applications':{'pending':'待处理','accepted':'已录用','rejected':'已拒绝','withdrawn':'已撤回'},
@@ -31,7 +17,7 @@
             </div>
             <form class="toolbar" action="/{{ section }}" role="search">
                 <span class="with-icon">{{ icon('search') }}
-                    <input name="q" aria-label="搜索" value="{{ filters.q }}" placeholder="{{ dict(applications='搜索岗位名称',accounts='用户名或姓名',audit='用户名或操作代码')[section] }}">
+                    <input name="q" aria-label="搜索" value="{{ filters.q }}" placeholder="{{ dict(applications='搜索岗位名称',accounts='用户名、姓名或单位',audit='用户名或操作代码')[section] }}">
                 </span>
                 <select name="status" aria-label="状态">
                     <option value="">全部状态</option>
@@ -52,7 +38,12 @@
                         <p class="fact">{{ icon('loc') }}{{ a.location }}　·　岗位{{'已关闭' if a.job_status=='closed' else ('已截止' if a.deadline<=g.now else ('已招满' if a.hired>=a.headcount else '招聘中'))}}　·　已录用 {{ a.hired }} / {{ a.headcount }} 人</p>
                         <small>申请 #{{ a.id }}　{{ a.submitted_at }} 提交{% if a.processed_at %}　·　{{ a.processed_at }} 处理{% endif %}</small>
                         {% if a.decision_reason %}<p class="appeal-note">拒绝原因　{{ a.decision_reason }}</p>{% endif %}
-                        {% if role=="employer" %}<p>申请人　{{ a.display_name }} · {{ a.contact }}</p>{% endif %}
+                        {% if role=="employer" %}
+                            <div class="applicant">
+                                <strong>申请人　{{ a.display_name }}</strong>
+                                {{ contacts(a.phone, a.email, a.contact) }}
+                            </div>
+                        {% endif %}
                         {% if a.status=="pending" %}
                             {% if role=="student" %}
                                 <form method="post" action="{{ url_for('command', action='withdraw',**params) }}">
@@ -77,7 +68,7 @@
                 {% for u in rows %}
                     <article class="card">
                         <div class="row">
-                            <b>{{ u.username }} · {{ labels[u.role] }}　{{ u.display_name or '' }}</b>
+                            <b>{{ u.username }} · {{ labels[u.role] }}　{{ u.display_name or '' }}{% if u.role!='student' and u.organization %} · {{ u.organization }}{% endif %}</b>
                             <span class="tag {{ 'closed' if not u.enabled else '' }}">{{'已启用' if u.enabled else '已停用'}}</span>
                         </div>
                         {% if u.enabled and u.id!=g.user.id %}

@@ -23,7 +23,7 @@ flowchart TD
 | GET、POST `/auth/register`、`/auth/login` | 访客 | 注册或登录 |
 | POST `/logout` | 已登录 | 撤销当前会话 |
 | GET `/`、`/jobs/<id>` | 已登录 | 按角色过滤岗位。列表支持 title、location、pay_unit、id、page 和 sort。学生可用 available=1，招聘方和管理员可按 status 筛选 |
-| GET `/profile`、POST `/actions/profile` | 已登录 | 维护本人资料 |
+| GET `/profile`、POST `/actions/profile` | 已登录 | 维护本人姓名、学校或单位、联系方式及角色相关的选填资料 |
 | GET `/publish`、POST `/actions/save` | 招聘方 | 新增或重新送审 |
 | POST `/actions/review` | 管理员 | 通过或驳回 |
 | POST `/actions/close` | 岗位所有者、管理员 | 关闭并保留历史 |
@@ -44,6 +44,7 @@ flowchart TD
 - 管理操作在写事务内复查权限和当前时间。到达申请截止时刻后仅可驳回待审核岗位。审核和修改比对页面内容摘要，避免旧页面批准已经变更的内容。停用招聘方与关闭其已通过岗位在同一事务提交。
 - 申请沿用 ApplicationService。写事务先取得 SQLite 写锁，再检查名额和状态。成功日志与业务更新一起提交，失败后单独写入失败日志。
 - 在用户、岗位、申请、审核、审计五张表的基础上，1.1.0 增加[账号申诉表](../../campus_jobs/appeals.sql)。申诉关联本次停用日志，审核决定、账号更新和成功审计同事务提交。金额以分保存。申请由学生和岗位联合唯一，录用数实时统计。字段及索引以 [schema.sql](../../campus_jobs/schema.sql) 为准。
+- 1.3.0 启动时由 [profiles.py](../../campus_jobs/profiles.py) 在同一事务中补齐 users 表缺少的字段。display_name 保存姓名，organization 保存学校或单位。department、major、grade、position 依角色使用。phone 与 email 分别保存，contact 同步保存首选联系方式以兼容原申请服务。两者均有值时优先使用手机号。
 - 本机单进程保存会话，重启后重新登录。业务数据独立存储。若改为多进程部署，需重新设计共享会话、密钥和并发存储。
 
 ## 设计源文件

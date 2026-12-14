@@ -10,7 +10,7 @@
         {% for a in rows %}
             <article class="card stack">
                 <div class="row">
-                    <h2>{{ a.username }} · {{ labels[a.role] }}　{{ a.display_name or '' }}</h2>
+                    <h2>{{ a.username }} · {{ labels[a.role] }}　{{ a.display_name or '' }}{% if a.role=='employer' and a.organization %} · {{ a.organization }}{% endif %}</h2>
                     <span class="tag {{ 'pending_review' if not history else a.status }}">{{ '待审核' if not history else ('已解除停用' if a.status=='approved' else '已驳回') }}</span>
                 </div>
                 <small>申诉 #{{ a.id }}　提交于 {{ a.submitted_at }}</small>

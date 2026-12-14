@@ -2,10 +2,13 @@
 
 from .management import require
 
-JOB_FIELDS = """j.*,coalesce(u.display_name,u.username) owner,u.contact owner_contact,u.enabled,
+JOB_FIELDS = """j.*,coalesce(u.organization,u.username) owner,u.enabled,
  (SELECT count(*) FROM applications a WHERE a.job_id=j.id AND a.status='accepted') hired"""
 JOB_FROM = " FROM jobs j JOIN users u ON j.employer_id=u.id"
-JOBS = "SELECT " + JOB_FIELDS + JOB_FROM
+JOBS = (
+    "SELECT " + JOB_FIELDS + ",u.display_name owner_name,u.contact owner_contact,"
+    "u.phone owner_phone,u.email owner_email" + JOB_FROM
+)
 
 SORTS = {
     "new": "j.submitted_at DESC, j.id DESC",
@@ -69,7 +72,7 @@ def panel_rows(tx, section, uid, role, filters, page):
             args.append(filters["q"])
         sql = (
             """SELECT a.*,j.title,j.status job_status,j.deadline,j.headcount,
-                  u.display_name,u.contact,j.location,
+                  u.display_name,u.contact,u.phone,u.email,j.location,
                   (SELECT count(*) FROM applications x WHERE x.job_id=j.id AND x.status='accepted') hired
                  FROM applications a JOIN jobs j ON a.job_id=j.id JOIN users u ON a.student_id=u.id
                  WHERE """
@@ -77,10 +80,10 @@ def panel_rows(tx, section, uid, role, filters, page):
             + " ORDER BY a.updated_at DESC,a.id DESC"
         )
     elif section == "accounts":
-        sql = "SELECT id,username,display_name,role,enabled FROM users WHERE 1"
+        sql = "SELECT id,username,display_name,organization,role,enabled FROM users WHERE 1"
         if filters.get("q"):
-            sql += " AND (instr(username,?)>0 OR instr(display_name,?)>0)"
-            args.extend([filters["q"], filters["q"]])
+            sql += " AND (instr(username,?)>0 OR instr(display_name,?)>0 OR (role!='student' AND instr(organization,?)>0))"
+            args.extend([filters["q"]] * 3)
         if filters.get("status"):
             require(filters["status"] in ("enabled", "disabled"), "账号状态无效")
             sql += " AND enabled=?"

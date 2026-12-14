@@ -15,7 +15,11 @@
                 <span class="fact">{{ icon('users') }}已录用 {{ job.hired }} / {{ job.headcount }} 人</span>
             </div>
             {% if role=="admin" %}
-                <p>发布者编号 {{ job.employer_id }} · {{ job.owner_contact or '未填写联系方式' }} · {{'已启用' if job.enabled else '已停用'}}</p>
+                <div class="applicant">
+                    <strong>发布者 #{{ job.employer_id }} · {{ '已启用' if job.enabled else '已停用' }}</strong>
+                    <p>联系人　{{ job.owner_name or '未填写' }}</p>
+                    {{ contacts(job.owner_phone, job.owner_email, job.owner_contact) }}
+                </div>
             {% endif %}
             <div class="bottom">
                 <h2>工作内容</h2>
@@ -32,10 +36,10 @@
                     <form class="row bottom" method="post" action="/actions/apply">
                         {{ token(job.id) }}
                         {% if not g.user.display_name or not g.user.contact %}
-                            <p>申请前需补全姓名和联系方式。保存后将返回此岗位。</p>
+                            <p>申请前请填写姓名，并至少提供手机号或电子邮箱中的一项。保存后将返回此岗位。</p>
                             <a class="btn" href="/profile?return_job={{ job.id }}">完善资料</a>
                         {% else %}
-                            <small>投递后，招聘方可查看你的姓名与联系方式。<a href="/profile?return_job={{ job.id }}">检查个人资料</a></small>
+                            <small>投递后，该岗位的招聘方可查看你的姓名和所填联系方式。<a href="/profile?return_job={{ job.id }}">检查个人资料</a></small>
                             <button>提交申请</button>
                         {% endif %}
                     </form>

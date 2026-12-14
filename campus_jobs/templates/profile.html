@@ -1,0 +1,71 @@
+{% set form = form or {} %}
+{% set student = role == 'student' %}
+{% set employer = role == 'employer' %}
+{% macro entry(key, label, limit, placeholder, kind='text', auto='off', glyph='') %}
+    <label for="profile-{{ key }}">{{ label }}
+        {% if key == "display_name" %}<small class="required">必填</small>
+        {% elif key not in ("phone", "email") %}<small>选填</small>{% endif %}
+        <span class="with-icon">
+            {% if glyph %}{{ icon(glyph) }}{% endif %}
+            <input id="profile-{{ key }}" name="{{ key }}" type="{{ kind }}" maxlength="{{ limit }}"
+                   value="{{ form.get(key,g.user[key] or '') }}" placeholder="{{ placeholder }}" autocomplete="{{ auto }}"
+                   {% if key == "display_name" %}required{% endif %}
+                   {% if kind == 'tel' %}inputmode="tel" pattern="1[3-9][0-9]{9}" title="请填写 11 位中国大陆手机号"{% endif %}
+                   {% if kind in ('tel','email') %}aria-describedby="contact-rule"{% endif %}>
+        </span>
+    </label>
+{% endmacro %}
+<form class="card narrow profile-form" method="post" action="/actions/profile">
+    {{ token() }}
+    {% if return_job %}<input type="hidden" name="return_job" value="{{ return_job }}">{% endif %}
+    <div class="row profile-heading">
+        <h1>个人资料</h1>
+        <span class="profile-account">{{ icon('person', 16) }}{{ g.user.username }} <span>{{ labels[role] }}</span></span>
+    </div>
+    {% if error %}<p class="warning" role="alert">{{ error }}</p>{% endif %}
+    <section>
+        <h2 class="fact">{{ icon('book' if student else 'building',20) }}{{ '基本信息' if student else '姓名与单位' }}</h2>
+        <div class="profile-grid">
+            {{ entry('display_name','联系人姓名' if employer else '姓名',50,'请输入姓名',auto='name') }}
+            {{ entry('organization','所在学校' if student else '单位名称',80,'如示例大学' if student else '如校图书馆',auto='organization') }}
+        </div>
+        <div class="profile-grid">
+            {{ entry('department','所在院系' if student else '所在部门',50,'如计算机学院' if student else '如读者服务部') }}
+            {% if student %}
+                {{ entry('major','专业',50,'如软件工程') }}
+                {{ entry('grade','年级',20,'如大三、研一') }}
+            {% else %}
+                {{ entry('position','职务',50,'如负责人',auto='organization-title') }}
+            {% endif %}
+        </div>
+        {% if not student and g.user.display_name and not g.user.organization %}
+            <small>如果原姓名栏填的是单位，请将它移至“单位名称”，并补上姓名。</small>
+        {% endif %}
+    </section>
+    <section>
+        <div class="row">
+            <h2 class="fact">{{ icon('phone',19) }}联系方式</h2>
+            <small id="contact-rule">手机号和电子邮箱至少填写一项</small>
+        </div>
+        {% if g.user.contact and not g.user.phone and not g.user.email %}
+            <p class="hint">原联系方式为“{{ g.user.contact }}”。请核对后填写手机号或邮箱，保存时会替换原记录。</p>
+        {% endif %}
+        <div class="profile-grid">
+            {{ entry('phone','手机号',11,'11 位中国大陆手机号','tel','tel-national','phone') }}
+            {{ entry('email','电子邮箱',50,'name@example.com','email','email','mail') }}
+        </div>
+        <p class="profile-note">{{ icon('lock',16) }}
+            {% if student %}
+                投递后，该岗位的招聘方可查看你的姓名和所填联系方式。学校、院系、专业和年级不会随申请发送。
+            {% elif employer %}
+                岗位公开展示单位名称，未填写时显示用户名。联系人姓名和联系方式仅供管理员审核。
+            {% else %}
+                你的手机号和邮箱不会显示在公开岗位上。
+            {% endif %}
+        </p>
+    </section>
+    <div class="actions">
+        <a href="{{ url_for('detail',jid=return_job) if return_job and return_job.isascii() and return_job.isdigit() and return_job|length<=19 else '/' }}">取消</a>
+        <button>{{ icon('check') }}{{ '保存并返回岗位' if return_job else '保存资料' }}</button>
+    </div>
+</form>

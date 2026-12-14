@@ -76,7 +76,7 @@ class WebTests(unittest.TestCase):
             self.student,
             "/actions/profile",
             display_name="学生甲",
-            contact="private@example.invalid",
+            email="private@example.invalid",
         )
 
     def test_review_revision_visibility_and_search(self):
@@ -300,7 +300,7 @@ class WebTests(unittest.TestCase):
             "/actions/profile",
             400,
             display_name="姓名甲",
-            contact="abc",
+            phone="abc",
             return_job=1,
         )
         self.assertIn('value="姓名甲"', profile)
@@ -309,7 +309,7 @@ class WebTests(unittest.TestCase):
             self.student,
             "/actions/profile",
             display_name="姓名甲",
-            contact="12345",
+            phone="13800000000",
             return_job=1,
         )
         self.assertIn("提交申请", detail)
@@ -399,3 +399,143 @@ class WebTests(unittest.TestCase):
             revision=self.rev(),
         )
         self.assertIn('href="/?status=pending_review&amp;sort=deadline"', result)
+
+    def test_student_profile_optional_fields_and_contacts(self):
+        self.publish()
+        self.post(
+            self.student,
+            "/actions/profile",
+            display_name=" 林同学 ",
+            phone="13800000000",
+            email=" lin@example.invalid ",
+            organization="示例大学",
+            department="计算机学院",
+            major="软件工程",
+            grade="大三",
+            position="不适用的职务",
+        )
+        profile = self.student.get("/profile").text
+        for value in (
+            "林同学",
+            "示例大学",
+            "软件工程",
+            "大三",
+            "lin@example.invalid",
+            "13800000000",
+        ):
+            self.assertIn(f'value="{value}"', profile)
+        self.assertNotIn('name="position"', profile)
+        self.post(self.student, "/actions/apply", id=1)
+        panel = self.employer.get("/applications").text
+        for value in ("林同学", "13800000000", "lin@example.invalid"):
+            self.assertIn(value, panel)
+        for value in ("示例大学", "计算机学院", "软件工程", "大三"):
+            self.assertNotIn(value, panel)
+        self.post(
+            self.student, "/actions/profile", display_name="林同学", email="new@example.invalid"
+        )
+        row = self.rows(
+            "SELECT contact,phone,organization,major,grade,position FROM users WHERE id=3"
+        )[0]
+        self.assertEqual(tuple(row), ("new@example.invalid", None, None, None, None, None))
+        self.assertNotIn("13800000000", self.employer.get("/applications").text)
+        self.assertNotIn("new@example.invalid", self.admin.get("/audit").text)
+
+    def test_invalid_profile_preserves_previous_data_and_input(self):
+        self.complete()
+        for data in (
+            {"phone": "", "email": "  "},
+            {"phone": "12800000000"},
+            {"phone": "1234567890"},
+            {"email": "bad@address"},
+            {"email": "a..b@example.org"},
+            {"major": "课" * 51, "phone": "13800000000"},
+            {"phone": "13800000000", "email": "wrong"},
+        ):
+            with self.subTest(data=data):
+                page = self.post(self.student, "/actions/profile", 400, display_name="测试", **data)
+                self.assertIn('value="测试"', page)
+                self.assertIn('role="alert"', page)
+        self.post(self.student, "/actions/profile", 400, display_name="  ", phone="13800000000")
+        row = self.rows("SELECT display_name,email,phone FROM users WHERE id=3")[0]
+        self.assertEqual(tuple(row), ("学生甲", "private@example.invalid", None))
+
+    def test_organization_is_separate_from_private_employer_contact(self):
+        page = self.post(
+            self.employer,
+            "/actions/profile",
+            display_name="赵老师",
+            organization="图书馆服务中心",
+            position="主管",
+            department="读者部",
+            email="contact@example.invalid",
+            phone="13900000000",
+        )
+        self.assertIn('value="主管"', page)
+        self.assertNotIn('name="grade"', page)
+        self.publish()
+        for url in ("/", "/jobs/1"):
+            html = self.student.get(url).text
+            self.assertIn("图书馆服务中心", html)
+            for value in ("赵老师", "13900000000", "contact@example.invalid"):
+                self.assertNotIn(value, html)
+        review = self.admin.get("/jobs/1").text
+        for value in ("图书馆服务中心", "赵老师", "13900000000", "contact@example.invalid"):
+            self.assertIn(value, review)
+        self.assertIn("赵老师", self.admin.get("/accounts?q=服务中心").text)
+        self.post(self.employer, "/actions/profile", display_name="赵老师", phone="13900000000")
+        self.assertIn("publisher", self.student.get("/jobs/1").text)
+        self.assertNotIn("赵老师", self.student.get("/jobs/1").text)
+
+    def test_admin_profile_and_restore(self):
+        self.post(
+            self.admin,
+            "/actions/profile",
+            display_name="王老师",
+            organization="学工处",
+            department="就业中心",
+            position="主任",
+            phone="13900000000",
+        )
+        backup = self.path.with_name("backup.db")
+        snapshot(self.path, backup)
+        self.app = create_app(backup)
+        profile = self.login("admin").get("/profile").text
+        for value in ("王老师", "学工处", "就业中心", "主任", "13900000000"):
+            self.assertIn(f'value="{value}"', profile)
+        self.assertNotIn('name="major"', profile)
+
+    def test_legacy_profiles_survive_upgrade_and_restart(self):
+        import sqlite3
+        import campus_jobs.database as database_module
+
+        path = self.path.with_name("legacy.db")
+        connection = sqlite3.connect(path)
+        try:
+            schema = Path(database_module.__file__).with_name("schema.sql")
+            connection.executescript(schema.read_text())
+            connection.executemany(
+                """INSERT INTO users
+                (username,role,display_name,contact,created_at,password_hash)
+                VALUES (?, 'student', ?, ?, '2030-01-01 00:00:00', 'test-fixture')""",
+                [
+                    ("first", "甲", "13800000000"),
+                    ("second", "乙", "old@example.invalid"),
+                    ("third", "丙", "办公室分机123"),
+                ],
+            )
+            connection.commit()
+        finally:
+            connection.close()
+        create_app(path)
+        create_app(path)
+        with Database(path).transaction(write=False) as tx:
+            rows = tx.execute("SELECT display_name,phone,email,contact FROM users ORDER BY id")
+            self.assertEqual(
+                [tuple(r) for r in rows],
+                [
+                    ("甲", "13800000000", None, "13800000000"),
+                    ("乙", None, "old@example.invalid", "old@example.invalid"),
+                    ("丙", None, None, "办公室分机123"),
+                ],
+            )

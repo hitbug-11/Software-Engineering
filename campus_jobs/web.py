@@ -57,7 +57,7 @@ def create_app(path, clock=current_time, *, demo_mode=False, port=None):
         TRUSTED_HOSTS=["localhost", "127.0.0.1"],
     )
     db = Database(path)
-    db.ensure_appeals()
+    db.upgrade()
     sessions = SessionStore()
     service = build_service(db, sessions, clock)
     app.jinja_env.globals.update(labels=LABELS, revision=m.revision)
@@ -99,7 +99,8 @@ def create_app(path, clock=current_time, *, demo_mode=False, port=None):
         if uid:
             with db.transaction(write=False) as tx:
                 g.user = tx.execute(
-                    "SELECT id,username,display_name,contact,role FROM users WHERE id=? AND enabled=1",
+                    "SELECT id,username,display_name,contact,role,organization,department,"
+                    "major,grade,position,phone,email FROM users WHERE id=? AND enabled=1",
                     (uid,),
                 ).fetchone()
                 if g.user and g.user["role"] == "admin":
@@ -264,7 +265,7 @@ def create_app(path, clock=current_time, *, demo_mode=False, port=None):
         with db.transaction(write=False) as tx:
             actor(tx, "admin")
             rows = tx.execute(
-                """SELECT a.*,u.username,u.role,u.display_name,d.detail AS disabled_reason,
+                """SELECT a.*,u.username,u.role,u.display_name,u.organization,d.detail AS disabled_reason,
                           d.created_at AS disabled_at,r.username AS reviewer
                    FROM account_appeals a JOIN users u ON u.id=a.user_id
                    LEFT JOIN audit_logs d ON d.id=a.disable_event

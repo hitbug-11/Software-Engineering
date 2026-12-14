@@ -5,6 +5,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
+from .profiles import extend_profiles
+
 
 class Database:
     """Use one connection per operation, including concurrent operations."""
@@ -24,7 +26,13 @@ class Database:
             connection.executescript(schema)
         finally:
             connection.close()
+        self.upgrade()
+
+    def upgrade(self) -> None:
+        """Apply additive migrations before serving the first request."""
         self.ensure_appeals()
+        with self.transaction() as tx:
+            extend_profiles(tx)
 
     def ensure_appeals(self) -> None:
         """Upgrade 1.0 databases in place without replacing rows or tables."""

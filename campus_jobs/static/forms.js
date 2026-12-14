@@ -36,3 +36,14 @@ if (expand) {
     expand.addEventListener("click", () => fold(!filters.classList.contains("folded")));
     filters.addEventListener("invalid", () => fold(false), true);
 }
+
+const profile = document.querySelector(".profile-form");
+if (profile) {
+    const { phone, email } = profile.elements;
+    function validateContacts() {
+        phone.setCustomValidity(phone.value.trim() || email.value.trim()
+            ? "" : "手机号和电子邮箱请至少填写一项");
+    }
+    [phone, email].forEach(field => field.addEventListener("input", validateContacts));
+    validateContacts();
+}
