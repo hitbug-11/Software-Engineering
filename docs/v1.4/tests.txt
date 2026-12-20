@@ -119,7 +119,6 @@ test_admin_lists_do_not_offer_empty_next_page (test_web.WebTests.test_admin_list
 test_admin_profile_and_restore (test_web.WebTests.test_admin_profile_and_restore) ... ok
 test_application_history_quota_and_privacy (test_web.WebTests.test_application_history_quota_and_privacy) ... ok
 test_auth_csrf_and_denials (test_web.WebTests.test_auth_csrf_and_denials) ... ok
-test_demo_guidance_only_for_demo (test_web.WebTests.test_demo_guidance_only_for_demo) ... ok
 test_disable_closes_jobs_and_preserves_history (test_web.WebTests.test_disable_closes_jobs_and_preserves_history) ... ok
 test_expired_vacancy_requires_resubmission (test_web.WebTests.test_expired_vacancy_requires_resubmission) ... ok
 test_filters_survive_navigation_and_limit_rows (test_web.WebTests.test_filters_survive_navigation_and_limit_rows) ... ok
@@ -128,6 +127,7 @@ test_invalid_profile_preserves_previous_data_and_input (test_web.WebTests.test_i
 test_last_filtered_page_returns_to_results (test_web.WebTests.test_last_filtered_page_returns_to_results) ... ok
 test_legacy_profiles_survive_upgrade_and_restart (test_web.WebTests.test_legacy_profiles_survive_upgrade_and_restart) ... ok
 test_organization_is_separate_from_private_employer_contact (test_web.WebTests.test_organization_is_separate_from_private_employer_contact) ... ok
+test_pages_omit_launch_details_in_both_modes (test_web.WebTests.test_pages_omit_launch_details_in_both_modes) ... ok
 test_profile_return_and_application_filtering (test_web.WebTests.test_profile_return_and_application_filtering) ... ok
 test_review_keeps_queue_filters (test_web.WebTests.test_review_keeps_queue_filters) ... ok
 test_review_revision_visibility_and_search (test_web.WebTests.test_review_revision_visibility_and_search) ... ok
@@ -137,6 +137,6 @@ test_student_profile_optional_fields_and_contacts (test_web.WebTests.test_studen
 test_validation_and_closure (test_web.WebTests.test_validation_and_closure) ... ok
 
 ----------------------------------------------------------------------
-Ran 94 tests in 12.733s
+Ran 94 tests in 10.615s
 
 OK

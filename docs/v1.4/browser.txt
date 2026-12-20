@@ -103,5 +103,5 @@ appeals 430 430
 appeals 390 390
 appeals 360 360
 appeals 320 320
-Chrome 158.0.8127.109 PASS: moving backdrop, motion preference, reduced motion, role profiles, optional fields, phone and email, login retry, mobile search, back filters, availability, application filters, publish, review queue, search, apply, withdraw, reapply, accept, audit, mobile width, disable, appeal, reject, resubmit, restore, relogin
+Chrome 159.0.8154.108 PASS: moving backdrop, motion preference, reduced motion, role profiles, optional fields, phone and email, login retry, mobile search, back filters, availability, application filters, publish, review queue, search, apply, withdraw, reapply, accept, audit, mobile width, disable, appeal, reject, resubmit, restore, relogin
 WebKit 27.2 PASS: moving backdrop, motion preference, reduced motion, role profiles, optional fields, phone and email, login retry, mobile search, back filters, availability, application filters, publish, review queue, search, apply, withdraw, reapply, accept, audit, mobile width, disable, appeal, reject, resubmit, restore, relogin

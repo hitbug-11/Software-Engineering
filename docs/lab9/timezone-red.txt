@@ -12,16 +12,16 @@ ERROR: test_utc_seed_preserves_deadline_across_interfaces (tests.test_integratio
 IT02: at +20h, listing and submission still have four hours.
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integration.py", line 83, in test_utc_seed_preserves_deadline_across_interfaces
+  File "tests/test_integration.py", line 83, in test_utc_seed_preserves_deadline_across_interfaces
     result = self.service.submit_application(self.tokens[1], 1)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 143, in submit_application
+  File "campus_jobs/applications.py", line 143, in submit_application
     return self._execute(
            ^^^^^^^^^^^^^^
-  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 90, in _execute
+  File "campus_jobs/applications.py", line 90, in _execute
     result = operation(tx, actor, self._now())
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/ch1/Downloads/course/软件工程/project/campus_jobs/applications.py", line 117, in submit
+  File "campus_jobs/applications.py", line 117, in submit
     raise BusinessError("JOB_UNAVAILABLE", "岗位当前不可申请")
 campus_jobs.models.BusinessError: 岗位当前不可申请
 
@@ -30,7 +30,7 @@ FAIL: test_utc_seed_persists_business_timezone (tests.test_integration.ClockInte
 IT01: equal instants seed equal business timestamps.
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integration.py", line 71, in test_utc_seed_persists_business_timezone
+  File "tests/test_integration.py", line 71, in test_utc_seed_persists_business_timezone
     self.assertEqual(expected, self.rows(query))
 AssertionError: Lists differ: [('2026-12-07 09:00:00', '2026-12-09 09:00:00', '2026-12[127 chars]00')] != [('2026-12-07 01:00:00', '2026-12-09 01:00:00', '2026-12[127 chars]00')]
 
@@ -45,7 +45,7 @@ FAIL: test_utc_seed_preserves_deadline_across_interfaces (tests.test_integration
 IT02: at +20h, listing and submission still have four hours.
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/ch1/Downloads/course/软件工程/project/tests/test_integration.py", line 81, in test_utc_seed_preserves_deadline_across_interfaces
+  File "tests/test_integration.py", line 81, in test_utc_seed_preserves_deadline_across_interfaces
     self.assertEqual([1, 2], self.available())
 AssertionError: Lists differ: [1, 2] != []
 

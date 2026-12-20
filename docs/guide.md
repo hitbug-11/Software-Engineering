@@ -14,7 +14,7 @@
 
 ## 个人资料
 
-登录后点右上角的账号。填写姓名，再选填手机号或电子邮箱中的至少一项，也可以两项都填。手机号支持 11 位中国大陆号码。其他字段均可留空，清空后再次保存即可删除该项。
+登录后点右上角的账号。姓名必填，手机号和电子邮箱至少填写一项，也可以两项都填。手机号支持 11 位中国大陆号码。其他字段均可留空，清空后再次保存即可删除该项。
 
 | 身份 | 选填信息 | 可见范围 |
 | --- | --- | --- |
@@ -55,15 +55,33 @@ campus-jobs init --admin manager
 campus-jobs serve
 ```
 
-阶段修改后、演示前执行备份。文件名中的日期和版本按实际替换。快照包含账号哈希和联系方式，仅保存在本人可访问的本地目录。
+升级或恢复前停止服务，保留原数据库。每次备份使用新文件名。快照包含账号哈希和联系方式，仅保存在本人可访问的本地目录。
 
 ```bash
-campus-jobs backup instance/backups/20261209-v1.0.0.sqlite3
-campus-jobs --db instance/recovered.sqlite3 restore instance/backups/20261209-v1.0.0.sqlite3
+campus-jobs backup instance/backups/before-upgrade.sqlite3
+```
+
+### 升级到 v1.4.0
+
+确认备份完成后，在原虚拟环境中安装新版本，从原工作目录启动服务。使用自定义数据库路径时，备份和启动均需传入同一个 `--db` 参数。若直接在旧源码目录运行，请先切换到新版源码，或在目录外运行已安装的命令并指定数据库绝对路径。
+
+```bash
+python -m pip install --upgrade https://github.com/hitbug-11/Software-Engineering/releases/download/v1.4.0/campus_jobs_local-1.4.0-py3-none-any.whl
+campus-jobs serve
+```
+
+首次启动会自动补建账号申诉表及索引，补充用户资料字段。已有账号无需重新注册。使用原账号重新登录，核对岗位、申请和联系方式。只更换运行版本时，不要再次执行 `init`。
+
+### 恢复到独立文件
+
+将快照恢复到新文件。若要回到升级前的版本，请在对应的旧版环境中打开备份的副本。
+
+```bash
+campus-jobs --db instance/recovered.sqlite3 restore instance/backups/before-upgrade.sqlite3
 campus-jobs --db instance/recovered.sqlite3 serve
 ```
 
-恢复前停止写操作，保留原文件。工具检查完整性和外键并打印各表数量（1.1.0 增加账号申诉表）。比对备份时的输出，重新登录抽查岗位、申请和日志后再决定是否切换。恢复只包含快照时点的数据。课程验收前保留备份与日志。
+工具检查完整性和外键并打印各表数量（1.1.0 增加账号申诉表）。比对备份时的输出，重新登录抽查岗位、申请和日志后再决定是否切换。恢复只包含快照时点的数据。课程验收前保留备份与日志。
 
 ## 常见问题
 
