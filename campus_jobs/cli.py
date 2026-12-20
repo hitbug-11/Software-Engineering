@@ -32,9 +32,14 @@ def snapshot(source, target):
                 or dst.execute("PRAGMA foreign_key_check").fetchall()
             ):
                 raise ValueError("数据库完整性检查失败")
+            tables = ["users", "jobs", "applications", "job_reviews", "audit_logs"]
+            if dst.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='account_appeals'"
+            ).fetchone():
+                tables.append("account_appeals")
             return {
                 t: dst.execute("SELECT count(*) FROM " + t).fetchone()[0]
-                for t in ("users", "jobs", "applications", "job_reviews", "audit_logs")
+                for t in tables
             }
         finally:
             src.close()
@@ -48,13 +53,32 @@ def demo(db, password):
     now = current_time()
     stamp = now.strftime("%Y-%m-%d %H:%M:%S")
     with db.transaction() as tx:
-        for role, name in (
-            ("admin", "校园服务中心"),
-            ("employer", "图书馆读者服务部"),
-            ("student", "林同学"),
+        for role, name, organization, details in (
+            ("admin", "陈老师", "校园服务中心", dict(department="学生事务部", position="管理员")),
+            (
+                "employer",
+                "周老师",
+                "图书馆读者服务部",
+                dict(department="读者服务组", position="负责人"),
+            ),
+            (
+                "student",
+                "林同学",
+                "示例大学",
+                dict(department="计算机学院", major="软件工程", grade="大三"),
+            ),
         ):
             uid = create_user(tx, role, password, role, stamp, admin=role == "admin")
-            profile(tx, uid, dict(display_name=name, contact=role + "@example.invalid"))
+            profile(
+                tx,
+                uid,
+                dict(
+                    display_name=name,
+                    organization=organization,
+                    email=role + "@example.invalid",
+                    **details,
+                ),
+            )
         for i, (title, location, wage, unit, content) in enumerate(
             [
                 (
@@ -158,7 +182,7 @@ def main():
                     password,
                     flush=True,
                 )
-                create_app(path).run(port=args.port)
+                create_app(path, demo_mode=True, port=args.port).run(port=args.port)
             return
         if args.command == "init":
             password = getpass.getpass("管理员密码（8 至 64 位） ")
@@ -185,7 +209,7 @@ def main():
             return
         if not path.is_file():
             raise ValueError("请先运行 init 初始化数据库")
-        create_app(path).run(port=args.port)
+        create_app(path, port=args.port).run(port=args.port)
     except (OSError, sqlite3.Error, ValueError, BusinessError) as exc:
         parser.error(str(exc))
 

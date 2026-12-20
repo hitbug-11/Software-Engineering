@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}申诉审核{% endblock %}
+{% block body %}
+    <div class="narrow">
+        <h1>申诉审核</h1>
+        <nav aria-label="申诉列表">
+            <a href="/appeals" {% if not history %}aria-current="page"{% endif %}>待审核（{{ g.pending_appeals }}）</a>
+            <a href="/appeals?view=history" {% if history %}aria-current="page"{% endif %}>处理记录</a>
+        </nav>
+        {% for a in rows %}
+            <article class="card stack">
+                <div class="row">
+                    <h2>{{ a.username }} · {{ labels[a.role] }}　{{ a.display_name or '' }}{% if a.role=='employer' and a.organization %} · {{ a.organization }}{% endif %}</h2>
+                    <span class="tag {{ 'pending_review' if not history else a.status }}">{{ '待审核' if not history else ('已解除停用' if a.status=='approved' else '已驳回') }}</span>
+                </div>
+                <small>申诉 #{{ a.id }}　提交于 {{ a.submitted_at }}</small>
+                <div class="appeal-note">
+                    <strong>停用原因</strong>
+                    <p class="copy">{{ a.disabled_reason or '暂无历史记录' }}</p>
+                    <small>{{ a.disabled_at or '' }}</small>
+                </div>
+                <div>
+                    <strong>申诉理由</strong>
+                    <p class="copy">{{ a.reason }}</p>
+                </div>
+                {% if history %}
+                    <div class="bottom">
+                        <p class="copy">{{ a.reply or '已通过，未填写补充意见。' }}</p>
+                        <small>审核人 {{ a.reviewer }}　{{ a.reviewed_at }}</small>
+                    </div>
+                {% else %}
+                    <form class="stack bottom" method="post" action="/actions/review-appeal">
+                        {{ token(a.id) }}
+                        <label>
+                            审核意见（驳回时必填，最多 500 字）
+                            <textarea name="reply" required rows="2" maxlength="500" placeholder="驳回时请说明原因，以便用户补充信息。"></textarea>
+                        </label>
+                        {% if a.role=='employer' %}<small>解除停用后，已关闭的岗位不会自动重新开放。</small>{% endif %}
+                        <div class="row">
+                            <button name="decision" value="approve" formnovalidate>通过并解除停用</button>
+                            <button class="danger" name="decision" value="reject">驳回申诉</button>
+                        </div>
+                    </form>
+                {% endif %}
+            </article>
+        {% else %}
+            <p class="empty">{{ '暂无处理记录。' if history else '暂无待审核申诉。' }}</p>
+        {% endfor %}
+        {% set view = 'history' if history else 'pending' %}
+        {% if page>1 %}<a href="?view={{ view }}&page={{ page-1 }}">上一页</a>{% endif %}
+        {% if more %}<a href="?view={{ view }}&page={{ page+1 }}">下一页</a>{% endif %}
+    </div>
+{% endblock %}

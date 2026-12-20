@@ -1,65 +1,87 @@
 {% extends "base.html" %}
+{% block title %}{{ job.title }}{% endblock %}
 {% block body %}
-    <a href="/">← 返回岗位列表</a>
-    <section class="card narrow stack">
-        <div class="row">
-            {{ status(job) }}<small>岗位 #{{ job.id }}</small>
-        </div>
-        <h1>{{ job.title }}</h1>
-        <strong class="pay">{{ '%.2f'|format(job.wage_cents/100) }} 元 / {{ labels[job.pay_unit] }}</strong>
-        <p>{{ job.owner }} · {{ job.location }}</p>
-        {% if role=="admin" %}
-            <p>发布者编号 {{ job.employer_id }} · {{ job.owner_contact or '未填写联系方式' }} · {{'已启用' if job.enabled else '已停用'}}</p>
-        {% endif %}
-        <h2>工作内容</h2>
-        <div class="copy">{{ job.content }}</div>
-        <p>工作时间　{{ job.starts_at[:16] }} 至 {{ job.ends_at[:16] }}</p>
-        <p>申请截止　{{ job.deadline[:16] }}</p>
-        <p>已录用 {{ job.hired }} / {{ job.headcount }} 人</p>
-        {% if job.close_reason %}
-            <p>关闭原因　{{ job.close_reason }}</p>
-        {% endif %}
-        {% if role=="student" %}
-            {% if own %}
-                <a href="/applications">我的申请 · {{ labels[own.status] }}</a>
+    <div class="narrow">
+        <a href="{{ back }}">← 返回岗位列表</a>
+        <section class="card stack">
+            <div class="row">{{ status(job) }}<small>岗位 #{{ job.id }}</small></div>
+            <div class="row">
+                <h1>{{ job.title }}</h1>
+                <strong class="pay">{{ '%.2f'|format(job.wage_cents/100) }} <small>元 / {{ labels[job.pay_unit] }}</small></strong>
+            </div>
+            <div class="facts">
+                <span class="fact">{{ icon('building') }}{{ job.owner }}</span>
+                <span class="fact">{{ icon('loc') }}{{ job.location }}</span>
+                <span class="fact">{{ icon('users') }}已录用 {{ job.hired }} / {{ job.headcount }} 人</span>
+            </div>
+            {% if role=="admin" %}
+                <div class="applicant">
+                    <strong>发布者 #{{ job.employer_id }} · {{ '已启用' if job.enabled else '已停用' }}</strong>
+                    <p>联系人　{{ job.owner_name or '未填写' }}</p>
+                    {{ contacts(job.owner_phone, job.owner_email, job.owner_contact) }}
+                </div>
             {% endif %}
-            {% if public and job.hired<job.headcount and (not own or own.status=="withdrawn") %}
-                <form method="post" action="/actions/apply">
+            <div class="bottom">
+                <h2>工作内容</h2>
+                <div class="copy">{{ job.content }}</div>
+            </div>
+            <div class="schedule">
+                <p class="fact">{{ icon('calendar') }}<span>工作时间　<time>{{ job.starts_at[:16] }}</time> 至 <time>{{ job.ends_at[:16] }}</time></span></p>
+                <p class="fact">{{ icon('time') }}申请截止　{{ job.deadline[:16] }}</p>
+            </div>
+            {% if job.close_reason %}<p>关闭原因　{{ job.close_reason }}</p>{% endif %}
+            {% if role=="student" %}
+                {% if own %}<a href="/applications">我的申请 · {{ labels[own.status] }} →</a>{% endif %}
+                {% if public and job.hired<job.headcount and (not own or own.status=="withdrawn") %}
+                    <form class="row bottom" method="post" action="/actions/apply">
+                        {{ token(job.id) }}
+                        {% if not g.user.display_name or not g.user.contact %}
+                            <p>申请前请填写姓名，并至少提供手机号或电子邮箱中的一项。保存后将返回此岗位。</p>
+                            <a class="btn" href="/profile?return_job={{ job.id }}">完善资料</a>
+                        {% else %}
+                            <small>投递后，该岗位的招聘方可查看你的姓名和所填联系方式。<a href="/profile?return_job={{ job.id }}">检查个人资料</a></small>
+                            <button>提交申请</button>
+                        {% endif %}
+                    </form>
+                {% elif not public or job.hired>=job.headcount %}
+                    <p class="hint">该岗位已停止接收新申请，原有申请记录保留。</p>
+                {% endif %}
+            {% endif %}
+            {% if role=="employer" and job.status in ("pending_review","rejected") %}
+                <a class="btn" href="/publish?id={{ job.id }}">修改并重新提交</a>
+            {% endif %}
+            {% if role=="admin" and job.status=="pending_review" and job.enabled %}
+                <form class="stack bottom" method="post" action="{{ url_for('command',action='review',**context) }}">
                     {{ token(job.id) }}
-                    <p>
-                        投递后，招聘方可查看你的姓名与联系方式。<a href="/profile">检查个人资料</a>
-                    </p>
-                    <button>提交申请</button>
+                    <input type="hidden" name="revision" value="{{ revision(job) }}">
+                    {% if job.deadline<=g.now %}<p class="warning">已过申请截止时间，请驳回并通知招聘方修改时间。</p>{% endif %}
+                    <label>审核意见（驳回时必填）
+                        <textarea name="reason" rows="2" maxlength="500" required placeholder="驳回时请说明需要修改的内容"></textarea>
+                    </label>
+                    <div class="actions">
+                        <button name="decision" value="approve" formnovalidate {% if job.deadline<=g.now %}disabled{% endif %}>审核通过</button>
+                        <button class="danger" name="decision" value="reject">驳回</button>
+                    </div>
                 </form>
             {% endif %}
-        {% endif %}
-        {% if role=="employer" and job.status in ("pending_review","rejected") %}
-            <a class="btn" href="/publish?id={{ job.id }}">修改并重新提交</a>
-        {% endif %}
-        {% if role=="admin" and job.status=="pending_review" and job.enabled %}
-            <form method="post" action="/actions/review">
-                {{ token(job.id) }}
-                <input type="hidden" name="revision" value="{{ revision(job) }}">
-                <label>
-                    审核意见（驳回时必填）
-                    <input name="reason" maxlength="500">
-                </label>
-                <button name="decision" value="approve">审核通过</button>
-                <button class="danger" name="decision" value="reject">驳回</button>
-            </form>
-        {% endif %}
-        {% if role!="student" and job.status=="approved" %}
-            <details>
-                <summary>关闭岗位</summary>
-                <form method="post" action="/actions/close">
-                    {{ token(job.id) }}{{ reason("关闭原因") }}
-                    <p>关闭后无法重新开放，已有申请仍可处理。</p>
-                    <button class="danger">确认关闭</button>
-                </form>
-            </details>
-        {% endif %}
-        {% for r in reviews %}
-            <p>审核记录　{{ r.reviewed_at }} · {{ r.username }} · {{ labels[r.decision] }}　{{ r.reason or '' }}</p>
-        {% endfor %}
-    </section>
+            {% if role!="student" and job.status=="approved" %}
+                <details>
+                    <summary>关闭岗位</summary>
+                    <form class="stack" method="post" action="{{ url_for('command',action='close',**context) }}">
+                        {{ token(job.id) }}{{ reason("关闭原因") }}
+                        <p>关闭后无法重新开放，已有申请仍可处理。</p>
+                        <button class="danger">确认关闭</button>
+                    </form>
+                </details>
+            {% endif %}
+            {% if reviews %}
+                <div class="bottom">
+                    <h2>审核记录</h2>
+                    {% for r in reviews %}
+                        <p>{{ r.reviewed_at }} · {{ r.username }} · {{ labels[r.decision] }}　{{ r.reason or '' }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </section>
+    </div>
 {% endblock %}

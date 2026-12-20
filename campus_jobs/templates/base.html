@@ -1,55 +1,100 @@
+{% from 'icons.html' import icon %}
 <!DOCTYPE html>
 <html lang="zh-CN">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>{% block title %}校园兼职{% endblock %} · 校园职集</title>
+        <link rel="icon" href="/static/mark.svg">
         <link rel="stylesheet" href="/static/site.css">
+        <link rel="stylesheet" href="/static/motion.css">
+        <script defer src="/static/motion.js"></script>
+        <script defer src="/static/forms.js"></script>
     </head>
-    <body>
+    <body class="{{ 'guest' if not g.user else 'workspace' }}">
         {% macro token(id=None) %}
             <input type="hidden" name="csrf" value="{{ session.csrf }}">
-            {% if id %}
-                <input type="hidden" name="id" value="{{ id }}">
-            {% endif %}
+            {% if id %}<input type="hidden" name="id" value="{{ id }}">{% endif %}
+        {% endmacro %}
+        {% macro contacts(phone, email, previous) %}
+            {% if phone %}<span class="fact">{{ icon('phone',16) }}手机号　{{ phone }}</span>{% endif %}
+            {% if email %}<span class="fact">{{ icon('mail',16) }}邮箱　{{ email }}</span>{% endif %}
+            {% if not phone and not email %}<span class="fact">{{ previous or '未填写联系方式' }}</span>{% endif %}
         {% endmacro %}
         {% macro reason(label) %}
-            <label>
-                {{ label }}（必填）
-                <input name="reason" required maxlength="500">
-            </label>
+            <label>{{ label }}（必填）<input name="reason" required maxlength="500"></label>
         {% endmacro %}
         {% macro status(j) %}
-            <span class="tag {{ j.status }}">{{'已驳回' if j.status=='rejected' else ('已截止' if j.status=='approved' and j.deadline<=g.now else ('已招满' if j.status=='approved' and j.hired>=j.headcount else ('招聘中' if j.status=='approved' else labels[j.status])))}}</span>
+            {% if j.status=='approved' and j.deadline<=g.now %}
+                <span class="tag closed">已截止</span>
+            {% elif j.status=='approved' and j.hired>=j.headcount %}
+                <span class="tag closed">已招满</span>
+            {% elif j.status=='pending_review' and j.deadline<=g.now %}
+                <span class="tag pending_review">待审核 · 已截止</span>
+            {% else %}
+                <span class="tag {{ j.status }}">{{ {'rejected':'已驳回','approved':'招聘中'}.get(j.status,labels[j.status]) }}</span>
+            {% endif %}
+        {% endmacro %}
+        {% macro pager(endpoint, page, more, args) %}
+            {% if more or page>1 %}
+                <nav class="pager" aria-label="翻页">
+                    {% if page>1 %}<a href="{{ url_for(endpoint,page=page-1,**args) }}">上一页</a>{% endif %}
+                    <small>第 {{ page }} 页</small>
+                    {% if more %}<a href="{{ url_for(endpoint,page=page+1,**args) }}">下一页</a>{% endif %}
+                </nav>
+            {% endif %}
         {% endmacro %}
         {% set role = g.user.role if g.user else '' %}
+        {% set menus = {
+            'student':[('/','岗位大厅'),('/applications','我的申请')],
+            'employer':[('/','我的岗位'),('/publish','发布岗位'),('/applications','申请处理')],
+            'admin':[('/','岗位审核'),('/accounts','账号管理'),('/appeals','申诉审核'),('/audit','操作日志')]
+        } %}
+        <div class="current" aria-hidden="true">
+            <div class="light"></div>
+            <div class="light cool"></div>
+            <div class="tide tide-front"></div>
+            <div class="tide tide-back"></div>
+        </div>
         <header>
             <div class="wrap bar">
-                <a class="brand" href="/">
-                    <span>职</span>校园职集</a>
+                <a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">校园职集</a>
                 {% if g.user %}
-                    <nav>
-                        {% for link,title in ([('/','岗位大厅'),('/applications','我的申请')] if role=='student' else ([('/','我的岗位'),('/publish','发布岗位'),('/applications','申请处理')] if role=='employer' else [('/','岗位审核'),('/accounts','账号管理'),('/audit','操作日志')])) %}
-                            <a href="{{ link }}"
-                               {% if request.path==link %}aria-current="page"{% endif %}>{{ title }}</a>
+                    <nav aria-label="主导航">
+                        {% for link,title in menus[role] %}
+                            <a href="{{ link }}" {% if request.path==link or (link=='/' and request.endpoint=='detail') %}aria-current="page"{% endif %}>{{ title }}{% if link=='/appeals' and g.pending_appeals %} <span class="count">{{ g.pending_appeals }}</span>{% endif %}</a>
                         {% endfor %}
                     </nav>
-                    <a href="/profile">{{ g.user.display_name or g.user.username }} · {{ labels[role] }}</a>
+                {% else %}
+                    <small class="platform">校园兼职信息管理平台</small>
+                {% endif %}
+                <button class="motion-switch" type="button" aria-label="页面动效" aria-pressed="false" hidden>
+                    <svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                        <path d="M2 6q4-4 8 0t8 0M2 10q4-4 8 0t8 0M2 14q4-4 8 0t8 0"/>
+                    </svg>
+                    <span>动效</span><i aria-hidden="true"></i>
+                </button>
+                {% if g.user %}
+                    {% set name = g.user.display_name or g.user.username %}
+                    <a class="identity" href="/profile" title="个人资料 · {{ name }}">
+                        <b>{{ name[0]|upper }}</b>
+                        <span>{{ name }}</span><small>{{ labels[role] }}</small>
+                    </a>
                     <form method="post" action="/logout">
-                        {{ token() }}
-                        <button class="plain">退出</button>
+                        {{ token() }}<button class="plain signout">{{ icon('exit',16) }}退出</button>
                     </form>
                 {% endif %}
             </div>
         </header>
         <main class="wrap">
             {% for msg in get_flashed_messages() %}
-                <p role="status" class="notice">{{ msg }}</p>
+                <p role="status" class="notice">{{ icon('check') }}{{ msg }}</p>
             {% endfor %}
             {% block body %}{% endblock %}
         </main>
-        <footer class="wrap">
-            校园职集　 /　 校园兼职信息管理平台　 ·　 时间均为北京时间
+        <footer class="wrap row">
+            <span>校园职集　/　Campus Jobs</span>
+            <span>时间均为北京时间</span>
         </footer>
     </body>
 </html>

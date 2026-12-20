@@ -1,0 +1,142 @@
+test_approval_rolls_back_on_audit_failure (test_appeals.AppealTests.test_approval_rolls_back_on_audit_failure) ... ok
+test_employer_reinstatement_does_not_reopen_closed_jobs (test_appeals.AppealTests.test_employer_reinstatement_does_not_reopen_closed_jobs) ... ok
+test_existing_database_upgrade_and_snapshot (test_appeals.AppealTests.test_existing_database_upgrade_and_snapshot) ... ok
+test_fields_pending_and_permissions (test_appeals.AppealTests.test_fields_pending_and_permissions) ... ok
+test_reject_requires_reply_and_allows_new_submission (test_appeals.AppealTests.test_reject_requires_reply_and_allows_new_submission) ... ok
+test_submit_review_and_relogin (test_appeals.AppealTests.test_submit_review_and_relogin) ... ok
+test_suspension_resets_access_without_reviving_old_logins (test_appeals.AppealTests.test_suspension_resets_access_without_reviving_old_logins) ... ok
+test_wrong_password_and_expired_page (test_appeals.AppealTests.test_wrong_password_and_expired_page) ... ok
+test_admin_cannot_query_application_interface (test_application_unit.ApplicationUnitTests.test_admin_cannot_query_application_interface) ... ok
+test_default_business_clock_is_timezone_aware (test_application_unit.ApplicationUnitTests.test_default_business_clock_is_timezone_aware) ... ok
+test_deleted_user_is_logged_with_anonymous_actor (test_application_unit.ApplicationUnitTests.test_deleted_user_is_logged_with_anonymous_actor) ... ok
+test_existing_nonwithdrawn_application_blocks_creation (test_application_unit.ApplicationUnitTests.test_existing_nonwithdrawn_application_blocks_creation) ... ok
+test_failure_audit_error_preserves_original_rejection (test_application_unit.ApplicationUnitTests.test_failure_audit_error_preserves_original_rejection) ... ok
+test_full_quota_blocks_acceptance (test_application_unit.ApplicationUnitTests.test_full_quota_blocks_acceptance) ... ok
+test_full_quota_blocks_submission (test_application_unit.ApplicationUnitTests.test_full_quota_blocks_submission) ... ok
+test_invalid_rejection_reasons_never_update (test_application_unit.ApplicationUnitTests.test_invalid_rejection_reasons_never_update) ... ok
+test_lost_restore_race_has_no_success_audit (test_application_unit.ApplicationUnitTests.test_lost_restore_race_has_no_success_audit) ... ok
+test_naive_clock_is_a_configuration_error (test_application_unit.ApplicationUnitTests.test_naive_clock_is_a_configuration_error) ... ok
+test_owner_can_accept_with_remaining_quota (test_application_unit.ApplicationUnitTests.test_owner_can_accept_with_remaining_quota) ... ok
+test_query_forwards_actor_and_pagination (test_application_unit.ApplicationUnitTests.test_query_forwards_actor_and_pagination) ... ok
+test_rejection_reason_valid_boundaries_are_trimmed (test_application_unit.ApplicationUnitTests.test_rejection_reason_valid_boundaries_are_trimmed) ... ok
+test_repeated_withdrawal_does_not_rewrite_state (test_application_unit.ApplicationUnitTests.test_repeated_withdrawal_does_not_rewrite_state) ... ok
+test_storage_failure_maps_to_stable_business_error (test_application_unit.ApplicationUnitTests.test_storage_failure_maps_to_stable_business_error) ... ok
+test_submit_creates_pending_and_success_audit (test_application_unit.ApplicationUnitTests.test_submit_creates_pending_and_success_audit) ... ok
+test_unavailable_or_deadline_job_does_not_create (test_application_unit.ApplicationUnitTests.test_unavailable_or_deadline_job_does_not_create) ... ok
+test_utc_clock_normalizes_before_persistence (test_application_unit.ApplicationUnitTests.test_utc_clock_normalizes_before_persistence) ... ok
+test_withdraw_pending_transitions_once (test_application_unit.ApplicationUnitTests.test_withdraw_pending_transitions_once) ... ok
+test_withdrawn_application_restores_original_id (test_application_unit.ApplicationUnitTests.test_withdrawn_application_restores_original_id) ... ok
+test_closed_job_blocks_new_but_allows_existing_decision (test_applications.ApplicationTests.test_closed_job_blocks_new_but_allows_existing_decision)
+Closing a job does not discard pending applications. ... ok
+test_concurrent_accepts_cannot_overbook (test_applications.ApplicationTests.test_concurrent_accepts_cannot_overbook)
+Two real connections compete for the last vacancy. ... ok
+test_concurrent_withdraw_and_accept_have_one_winner (test_applications.ApplicationTests.test_concurrent_withdraw_and_accept_have_one_winner)
+Concurrent state changes cannot overwrite each other. ... ok
+test_conditional_update_checks_row_count (test_applications.ApplicationTests.test_conditional_update_checks_row_count)
+A zero-row update reports conflict without a success event. ... ok
+test_duplicate_pending_and_accepted (test_applications.ApplicationTests.test_duplicate_pending_and_accepted)
+Both pending and accepted records prevent another submission. ... ok
+test_expired_job_allows_existing_decision (test_applications.ApplicationTests.test_expired_job_allows_existing_decision)
+Existing pending applications remain processable after expiry. ... ok
+test_job_statuses_and_deadline_boundary (test_applications.ApplicationTests.test_job_statuses_and_deadline_boundary)
+Only approved jobs strictly before the deadline accept entries. ... ok
+test_missing_and_invalid_ids (test_applications.ApplicationTests.test_missing_and_invalid_ids)
+IDs are validated before SQL; absent records have stable errors. ... ok
+test_ownership_for_withdraw_and_decision (test_applications.ApplicationTests.test_ownership_for_withdraw_and_decision)
+Students and employers may mutate only their own records. ... ok
+test_pending_does_not_reserve_quota (test_applications.ApplicationTests.test_pending_does_not_reserve_quota)
+Several pending applications may compete for one vacancy. ... ok
+test_profile_required (test_applications.ApplicationTests.test_profile_required)
+Missing profile values cannot pass submission checks. ... ok
+test_query_ownership_and_pagination (test_applications.ApplicationTests.test_query_ownership_and_pagination)
+Filtering happens before pagination and excludes others' rows. ... ok
+test_reason_and_decision_validation (test_applications.ApplicationTests.test_reason_and_decision_validation)
+Reject requires a trimmed reason of 1 through 500 characters. ... ok
+test_rejected_cannot_reapply (test_applications.ApplicationTests.test_rejected_cannot_reapply)
+A rejection is a terminal state for this student/job pair. ... ok
+test_role_and_disabled_account_rechecked (test_applications.ApplicationTests.test_role_and_disabled_account_rechecked)
+Old sessions do not preserve a role or enabled status. ... ok
+test_schema_constraints_and_no_database_overwrite (test_applications.ApplicationTests.test_schema_constraints_and_no_database_overwrite)
+Keep the previous design's foreign keys and unique pair intact. ... ok
+test_submit_calls_user_and_job_interfaces (test_applications.ApplicationTests.test_submit_calls_user_and_job_interfaces)
+Integration calls both neighboring service interfaces. ... ok
+test_success_audit_failure_rolls_back_business_write (test_applications.ApplicationTests.test_success_audit_failure_rolls_back_business_write)
+A failed success log rolls back data, then records failure. ... ok
+test_terminal_state_cannot_be_overwritten (test_applications.ApplicationTests.test_terminal_state_cannot_be_overwritten)
+A completed decision cannot be withdrawn or decided again. ... ok
+test_untrusted_identity_rejected_and_logged_anonymously (test_applications.ApplicationTests.test_untrusted_identity_rejected_and_logged_anonymously)
+Passing a user ID or fabricated token cannot establish identity. ... ok
+test_withdraw_idempotent_and_reapply_same_id (test_applications.ApplicationTests.test_withdraw_idempotent_and_reapply_same_id)
+A retry is safe; reapplication updates time and keeps identity. ... ok
+test_bad_password_and_missing_database (test_cli.CommandTests.test_bad_password_and_missing_database) ... ok
+test_demo_is_disposable (test_cli.CommandTests.test_demo_is_disposable) ... ok
+test_init_backup_restore_and_login (test_cli.CommandTests.test_init_backup_restore_and_login) ... ok
+test_id_above_sqlite_max_is_rejected (test_integer_boundaries.IntegerBoundaryTests.test_id_above_sqlite_max_is_rejected)
+The first unbindable positive integer is an input error. ... ok
+test_offset_above_sqlite_max_is_rejected (test_integer_boundaries.IntegerBoundaryTests.test_offset_above_sqlite_max_is_rejected)
+Pagination must validate the storage upper bound, not just sign. ... ok
+test_pagination_lower_and_upper_limits (test_integer_boundaries.IntegerBoundaryTests.test_pagination_lower_and_upper_limits)
+Check both valid endpoints and neighboring invalid values. ... ok
+test_sqlite_max_remains_a_valid_boundary (test_integer_boundaries.IntegerBoundaryTests.test_sqlite_max_remains_a_valid_boundary)
+The largest bindable ID is absent, rather than invalid. ... ok
+test_invalid_seed_clock_writes_nothing (test_integration.ClockIntegrationTests.test_invalid_seed_clock_writes_nothing)
+IT03: reject undefined time conventions before the first write. ... ok
+test_utc_seed_persists_business_timezone (test_integration.ClockIntegrationTests.test_utc_seed_persists_business_timezone)
+IT01: equal instants seed equal business timestamps. ... ok
+test_utc_seed_preserves_deadline_across_interfaces (test_integration.ClockIntegrationTests.test_utc_seed_preserves_deadline_across_interfaces)
+IT02: at +20h, listing and submission still have four hours. ... ok
+test_application_lifecycle_updates_both_readers (test_integration.WorkflowIntegrationTests.test_application_lifecycle_updates_both_readers)
+IT04: submit, query, withdraw, restore and accept one record. ... ok
+test_audit_failure_rolls_back_acceptance_and_allows_retry (test_integration.WorkflowIntegrationTests.test_audit_failure_rolls_back_acceptance_and_allows_retry)
+IT07: real SQL failure rolls back state before failure auditing. ... ok
+test_identity_changes_reach_existing_services (test_integration.WorkflowIntegrationTests.test_identity_changes_reach_existing_services)
+IT06: ownership, persisted disablement and single-token revoke. ... ok
+test_job_closure_blocks_new_but_keeps_pending_decisions (test_integration.WorkflowIntegrationTests.test_job_closure_blocks_new_but_keeps_pending_decisions)
+IT09: job state updates propagate without losing old work. ... ok
+test_rejection_persists_across_service_reconstruction (test_integration.WorkflowIntegrationTests.test_rejection_persists_across_service_reconstruction)
+IT10: database-backed decisions survive rebuilding services. ... ok
+test_stale_listing_does_not_reserve_quota (test_integration.WorkflowIntegrationTests.test_stale_listing_does_not_reserve_quota)
+IT05: revalidate a listing after another service fills the job. ... ok
+test_two_services_compete_for_one_remaining_place (test_integration.WorkflowIntegrationTests.test_two_services_compete_for_one_remaining_place)
+IT08: independent connections cannot over-allocate one place. ... ok
+test_deadline_and_timezone_normalization (test_jobs.JobQueryTests.test_deadline_and_timezone_normalization)
+The deadline itself is excluded; equivalent UTC time agrees. ... ok
+test_eligible_jobs_order_and_limit (test_jobs.JobQueryTests.test_eligible_jobs_order_and_limit)
+An explicit ordering makes the bounded result reproducible. ... ok
+test_invalid_clock_and_limit (test_jobs.JobQueryTests.test_invalid_clock_and_limit)
+Reject ambiguous naive dates and invalid result limits. ... ok
+test_pending_does_not_consume_quota_but_accepted_does (test_jobs.JobQueryTests.test_pending_does_not_consume_quota_but_accepted_does)
+Only accepted applications exclude a fully booked job. ... ok
+test_unapproved_and_closed_jobs_are_hidden (test_jobs.JobQueryTests.test_unapproved_and_closed_jobs_are_hidden)
+Filtering uses persisted status, including valid closed metadata. ... ok
+test_other_sessions_remain_valid (test_sessions.SessionTests.test_other_sessions_remain_valid)
+Logging out one session does not log out another session. ... ok
+test_retries_and_invalid_tokens_are_safe (test_sessions.SessionTests.test_retries_and_invalid_tokens_are_safe)
+Revoking the same or an unknown token is idempotent. ... ok
+test_revoked_token_cannot_submit (test_sessions.SessionTests.test_revoked_token_cannot_submit)
+A revoked session is rejected at the next business call. ... ok
+test_admin_lists_do_not_offer_empty_next_page (test_web.WebTests.test_admin_lists_do_not_offer_empty_next_page) ... ok
+test_admin_profile_and_restore (test_web.WebTests.test_admin_profile_and_restore) ... ok
+test_application_history_quota_and_privacy (test_web.WebTests.test_application_history_quota_and_privacy) ... ok
+test_auth_csrf_and_denials (test_web.WebTests.test_auth_csrf_and_denials) ... ok
+test_disable_closes_jobs_and_preserves_history (test_web.WebTests.test_disable_closes_jobs_and_preserves_history) ... ok
+test_expired_vacancy_requires_resubmission (test_web.WebTests.test_expired_vacancy_requires_resubmission) ... ok
+test_filters_survive_navigation_and_limit_rows (test_web.WebTests.test_filters_survive_navigation_and_limit_rows) ... ok
+test_forms_allow_retry_without_echoing_password (test_web.WebTests.test_forms_allow_retry_without_echoing_password) ... ok
+test_invalid_profile_preserves_previous_data_and_input (test_web.WebTests.test_invalid_profile_preserves_previous_data_and_input) ... ok
+test_last_filtered_page_returns_to_results (test_web.WebTests.test_last_filtered_page_returns_to_results) ... ok
+test_legacy_profiles_survive_upgrade_and_restart (test_web.WebTests.test_legacy_profiles_survive_upgrade_and_restart) ... ok
+test_organization_is_separate_from_private_employer_contact (test_web.WebTests.test_organization_is_separate_from_private_employer_contact) ... ok
+test_pages_omit_launch_details_in_both_modes (test_web.WebTests.test_pages_omit_launch_details_in_both_modes) ... ok
+test_profile_return_and_application_filtering (test_web.WebTests.test_profile_return_and_application_filtering) ... ok
+test_review_keeps_queue_filters (test_web.WebTests.test_review_keeps_queue_filters) ... ok
+test_review_revision_visibility_and_search (test_web.WebTests.test_review_revision_visibility_and_search) ... ok
+test_snapshot_restore_and_restart (test_web.WebTests.test_snapshot_restore_and_restart) ... ok
+test_stale_application_shows_current_result (test_web.WebTests.test_stale_application_shows_current_result) ... ok
+test_student_profile_optional_fields_and_contacts (test_web.WebTests.test_student_profile_optional_fields_and_contacts) ... ok
+test_validation_and_closure (test_web.WebTests.test_validation_and_closure) ... ok
+
+----------------------------------------------------------------------
+Ran 94 tests in 10.615s
+
+OK

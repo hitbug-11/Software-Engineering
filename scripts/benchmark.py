@@ -26,7 +26,8 @@ def main():
             tx.execute("""WITH RECURSIVE n(v) AS (SELECT 7 UNION ALL SELECT v+1 FROM n WHERE v<1000)
         INSERT INTO jobs SELECT v,employer_id,title||v,content,location,starts_at,ends_at,wage_cents,pay_unit,headcount,deadline,status,submitted_at,closed_at,close_reason FROM jobs,n WHERE id=1""")
             tx.executemany(
-                "INSERT INTO users SELECT ?,?,password_hash,role,enabled,display_name,contact,created_at FROM users WHERE id=3",
+                """INSERT INTO users(id,username,password_hash,role,enabled,display_name,contact,created_at,email)
+                SELECT ?,?,password_hash,role,enabled,display_name,contact,created_at,email FROM users WHERE id=3""",
                 [(i, f"user{i}") for i in range(4, 17)],
             )
             tx.execute("""INSERT INTO applications(student_id,job_id,status,submitted_at,updated_at)
