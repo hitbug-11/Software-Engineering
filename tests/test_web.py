@@ -76,7 +76,7 @@ class WebTests(unittest.TestCase):
             self.student,
             "/actions/profile",
             display_name="学生甲",
-            contact="private@example.invalid",
+            email="private@example.invalid",
         )
 
     def test_review_revision_visibility_and_search(self):
@@ -217,3 +217,334 @@ class WebTests(unittest.TestCase):
             )
         self.app = create_app(restored)
         self.assertIn("待处理", self.login("reader").get("/applications").text)
+
+    def test_expired_vacancy_requires_resubmission(self):
+        self.post(self.employer, "/actions/save", **self.data)
+        rev = self.rev()
+        self.app = create_app(
+            self.path, lambda: datetime(2030, 1, 2, 10, 0, tzinfo=BUSINESS_TIMEZONE)
+        )
+        admin = self.login("admin")
+        self.assertIn("已过申请截止时间", admin.get("/jobs/1").text)
+        self.post(admin, "/actions/review", 400, id=1, decision="approve", revision=rev)
+        self.assertEqual(self.rows("SELECT status FROM jobs")[0][0], "pending_review")
+        self.assertFalse(self.rows("SELECT * FROM job_reviews"))
+        self.post(
+            admin,
+            "/actions/review",
+            id=1,
+            decision="reject",
+            revision=rev,
+            reason="调整日期",
+        )
+        employer = self.login("publisher")
+        self.post(
+            employer,
+            "/actions/save",
+            id=1,
+            revision=self.rev(),
+            **dict(self.data, deadline="2030-01-02T15:00"),
+        )
+        self.post(
+            admin, "/actions/review", id=1, decision="approve", revision=self.rev()
+        )
+        self.assertIn("图书整理", self.login("reader").get("/").text)
+
+    def test_forms_allow_retry_without_echoing_password(self):
+        c = self.app.test_client()
+        c.get("/auth/login")
+        html = self.post(
+            c, "/auth/login", 400, username="reader", password="mistyped-password"
+        )
+        self.assertIn("用户名或密码错误", html)
+        self.assertIn('value="reader"', html)
+        self.assertNotIn("mistyped-password", html)
+        self.post(c, "/auth/login", username="reader", password="test-only")
+        html = self.post(
+            self.employer,
+            "/actions/save",
+            400,
+            **dict(self.data, deadline="2020-01-01T09:00"),
+        )
+        self.assertIn('value="图书整理"', html)
+        self.assertIn("&lt;script&gt;", html)
+        self.assertIn('value="19.85"', html)
+        self.assertFalse(self.rows("SELECT * FROM jobs"))
+
+    def test_filters_survive_navigation_and_limit_rows(self):
+        self.publish()
+        for n in range(12):
+            self.post(
+                self.employer,
+                "/actions/save",
+                **dict(self.data, title=f"晚班{n}", deadline="2030-01-02T18:00"),
+            )
+        self.assertIn("共 12 个", self.employer.get("/?status=pending_review").text)
+        page1 = self.employer.get("/?sort=deadline&pay_unit=hour").text
+        self.assertLess(page1.index("图书整理"), page1.index("晚班"))
+        self.assertIn("下一页", page1)
+        page2 = self.employer.get("/?sort=deadline&pay_unit=hour&page=2").text
+        self.assertIn("上一页", page2)
+        self.assertNotIn("下一页", page2)
+        detail = self.employer.get("/jobs/2?sort=deadline&pay_unit=hour&page=2").text
+        self.assertIn("page=2", detail)
+        self.assertIn("pay_unit=hour", detail)
+        self.assertIn("sort=deadline", detail)
+        self.assertNotIn("晚班", self.student.get("/").text)
+
+    def test_profile_return_and_application_filtering(self):
+        self.publish()
+        self.assertIn("/profile?return_job=1", self.student.get("/jobs/1").text)
+        profile = self.post(
+            self.student,
+            "/actions/profile",
+            400,
+            display_name="姓名甲",
+            phone="abc",
+            return_job=1,
+        )
+        self.assertIn('value="姓名甲"', profile)
+        self.assertIn('name="return_job" value="1"', profile)
+        detail = self.post(
+            self.student,
+            "/actions/profile",
+            display_name="姓名甲",
+            phone="13800000000",
+            return_job=1,
+        )
+        self.assertIn("提交申请", detail)
+        self.post(self.student, "/actions/apply", id=1)
+        self.assertIn("已投递", self.student.get("/").text)
+        self.assertNotIn("图书整理", self.student.get("/?available=1").text)
+        self.assertIn(
+            "姓名甲", self.employer.get("/applications?q=图书&status=pending").text
+        )
+        self.assertNotIn(
+            "姓名甲", self.employer.get("/applications?status=accepted").text
+        )
+        self.post(self.student, "/actions/withdraw", id=1)
+        self.assertIn("图书整理", self.student.get("/?available=1").text)
+        self.post(self.student, "/actions/apply", id=1)
+        self.post(self.employer, "/actions/decide", id=1, decision="accept")
+        other = self.login("reader2", "student")
+        self.assertNotIn("图书整理", other.get("/?available=1").text)
+        self.assertIn("已招满", other.get("/").text)
+
+    def test_admin_lists_do_not_offer_empty_next_page(self):
+        self.assertNotIn("publisher", self.admin.get("/accounts?q=reader").text)
+        with self.db.transaction() as tx:
+            total = tx.execute("SELECT count(*) FROM audit_logs").fetchone()[0]
+            tx.executemany(
+                """INSERT INTO audit_logs(actor_id,action,object_type,object_ref,result,created_at)
+                         VALUES(1,'test','user','1','success',?)""",
+                [("2030-01-01 00:00:00",)] * (100 - total),
+            )
+        self.assertNotIn("下一页", self.admin.get("/audit").text)
+        self.post(self.admin, "/actions/disable", id=3, reason="资料需复核")
+        self.assertIn("下一页", self.admin.get("/audit").text)
+        self.assertIn("reader", self.admin.get("/accounts?status=disabled").text)
+        self.assertNotIn("reader", self.admin.get("/accounts?status=enabled").text)
+        self.assertIn(
+            "资料需复核", self.admin.get("/audit?q=disable&status=success").text
+        )
+        self.assertNotIn("资料需复核", self.admin.get("/audit?status=failure").text)
+
+    def test_pages_omit_launch_details_in_both_modes(self):
+        demo = create_app(self.path, demo_mode=True, port=5052)
+        regular = create_app(self.path, port=5051)
+        for app in (demo, regular):
+            client = app.test_client()
+            for path in ("/auth/login", "/auth/register", "/"):
+                with self.subTest(demo=app.config["DEMO_MODE"], path=path):
+                    if path == "/":
+                        self.post(client, "/auth/login", username="reader", password="test-only")
+                    page = client.get(path)
+                    self.assertEqual(page.status_code, 200)
+                    self.assertIn("时间均为北京时间", page.text)
+                    for hint in ("演示", "临时密码", "启动终端", "demo-hint"):
+                        self.assertNotIn(hint, page.text)
+        self.assertNotEqual(
+            demo.config["SESSION_COOKIE_NAME"], regular.config["SESSION_COOKIE_NAME"]
+        )
+
+    def test_last_filtered_page_returns_to_results(self):
+        with self.db.transaction() as tx:
+            tx.executemany(
+                """INSERT INTO users(username,password_hash,role,created_at)
+                   VALUES(?, 'fixture', 'student', '2030-01-01 00:00:00')""",
+                [(f"row{n}",) for n in range(21)],
+            )
+        second = self.admin.get("/accounts?q=row&status=enabled&page=2").text
+        self.assertIn("row0 · 学生", second)
+        result = self.post(
+            self.admin,
+            "/actions/disable?q=row&status=enabled&page=2",
+            id=4,
+            reason="资料待核对",
+        )
+        self.assertIn("账号已停用", result)
+        self.assertIn("row20 · 学生", result)
+        self.assertNotIn("row0 · 学生", result)
+        self.assertNotIn("publisher · 招聘方", result)
+        self.assertNotIn("下一页", result)
+
+    def test_stale_application_shows_current_result(self):
+        self.publish()
+        self.complete()
+        self.post(self.student, "/actions/apply", id=1)
+        self.post(self.employer, "/actions/decide", id=1, decision="accept")
+        stale = self.post(self.student, "/actions/withdraw", 400, id=1)
+        self.assertIn("当前申请状态为已录用", stale)
+        self.assertIn("查看最新申请", stale)
+        self.assertEqual("accepted", self.rows("SELECT status FROM applications")[0][0])
+
+    def test_review_keeps_queue_filters(self):
+        self.post(self.employer, "/actions/save", **self.data)
+        result = self.post(
+            self.admin,
+            "/actions/review?status=pending_review&sort=deadline",
+            id=1,
+            decision="approve",
+            revision=self.rev(),
+        )
+        self.assertIn('href="/?status=pending_review&amp;sort=deadline"', result)
+
+    def test_student_profile_optional_fields_and_contacts(self):
+        self.publish()
+        self.post(
+            self.student,
+            "/actions/profile",
+            display_name=" 林同学 ",
+            phone="13800000000",
+            email=" lin@example.invalid ",
+            organization="示例大学",
+            department="计算机学院",
+            major="软件工程",
+            grade="大三",
+            position="不适用的职务",
+        )
+        profile = self.student.get("/profile").text
+        for value in (
+            "林同学",
+            "示例大学",
+            "软件工程",
+            "大三",
+            "lin@example.invalid",
+            "13800000000",
+        ):
+            self.assertIn(f'value="{value}"', profile)
+        self.assertNotIn('name="position"', profile)
+        self.post(self.student, "/actions/apply", id=1)
+        panel = self.employer.get("/applications").text
+        for value in ("林同学", "13800000000", "lin@example.invalid"):
+            self.assertIn(value, panel)
+        for value in ("示例大学", "计算机学院", "软件工程", "大三"):
+            self.assertNotIn(value, panel)
+        self.post(
+            self.student, "/actions/profile", display_name="林同学", email="new@example.invalid"
+        )
+        row = self.rows(
+            "SELECT contact,phone,organization,major,grade,position FROM users WHERE id=3"
+        )[0]
+        self.assertEqual(tuple(row), ("new@example.invalid", None, None, None, None, None))
+        self.assertNotIn("13800000000", self.employer.get("/applications").text)
+        self.assertNotIn("new@example.invalid", self.admin.get("/audit").text)
+
+    def test_invalid_profile_preserves_previous_data_and_input(self):
+        self.complete()
+        for data in (
+            {"phone": "", "email": "  "},
+            {"phone": "12800000000"},
+            {"phone": "1234567890"},
+            {"email": "bad@address"},
+            {"email": "a..b@example.org"},
+            {"major": "课" * 51, "phone": "13800000000"},
+            {"phone": "13800000000", "email": "wrong"},
+        ):
+            with self.subTest(data=data):
+                page = self.post(self.student, "/actions/profile", 400, display_name="测试", **data)
+                self.assertIn('value="测试"', page)
+                self.assertIn('role="alert"', page)
+        self.post(self.student, "/actions/profile", 400, display_name="  ", phone="13800000000")
+        row = self.rows("SELECT display_name,email,phone FROM users WHERE id=3")[0]
+        self.assertEqual(tuple(row), ("学生甲", "private@example.invalid", None))
+
+    def test_organization_is_separate_from_private_employer_contact(self):
+        page = self.post(
+            self.employer,
+            "/actions/profile",
+            display_name="赵老师",
+            organization="图书馆服务中心",
+            position="主管",
+            department="读者部",
+            email="contact@example.invalid",
+            phone="13900000000",
+        )
+        self.assertIn('value="主管"', page)
+        self.assertNotIn('name="grade"', page)
+        self.publish()
+        for url in ("/", "/jobs/1"):
+            html = self.student.get(url).text
+            self.assertIn("图书馆服务中心", html)
+            for value in ("赵老师", "13900000000", "contact@example.invalid"):
+                self.assertNotIn(value, html)
+        review = self.admin.get("/jobs/1").text
+        for value in ("图书馆服务中心", "赵老师", "13900000000", "contact@example.invalid"):
+            self.assertIn(value, review)
+        self.assertIn("赵老师", self.admin.get("/accounts?q=服务中心").text)
+        self.post(self.employer, "/actions/profile", display_name="赵老师", phone="13900000000")
+        self.assertIn("publisher", self.student.get("/jobs/1").text)
+        self.assertNotIn("赵老师", self.student.get("/jobs/1").text)
+
+    def test_admin_profile_and_restore(self):
+        self.post(
+            self.admin,
+            "/actions/profile",
+            display_name="王老师",
+            organization="学工处",
+            department="就业中心",
+            position="主任",
+            phone="13900000000",
+        )
+        backup = self.path.with_name("backup.db")
+        snapshot(self.path, backup)
+        self.app = create_app(backup)
+        profile = self.login("admin").get("/profile").text
+        for value in ("王老师", "学工处", "就业中心", "主任", "13900000000"):
+            self.assertIn(f'value="{value}"', profile)
+        self.assertNotIn('name="major"', profile)
+
+    def test_legacy_profiles_survive_upgrade_and_restart(self):
+        import sqlite3
+        import campus_jobs.database as database_module
+
+        path = self.path.with_name("legacy.db")
+        connection = sqlite3.connect(path)
+        try:
+            schema = Path(database_module.__file__).with_name("schema.sql")
+            connection.executescript(schema.read_text())
+            connection.executemany(
+                """INSERT INTO users
+                (username,role,display_name,contact,created_at,password_hash)
+                VALUES (?, 'student', ?, ?, '2030-01-01 00:00:00', 'test-fixture')""",
+                [
+                    ("first", "甲", "13800000000"),
+                    ("second", "乙", "old@example.invalid"),
+                    ("third", "丙", "办公室分机123"),
+                ],
+            )
+            connection.commit()
+        finally:
+            connection.close()
+        create_app(path)
+        create_app(path)
+        with Database(path).transaction(write=False) as tx:
+            rows = tx.execute("SELECT display_name,phone,email,contact FROM users ORDER BY id")
+            self.assertEqual(
+                [tuple(r) for r in rows],
+                [
+                    ("甲", "13800000000", None, "13800000000"),
+                    ("乙", None, "old@example.invalid", "old@example.invalid"),
+                    ("丙", None, None, "办公室分机123"),
+                ],
+            )

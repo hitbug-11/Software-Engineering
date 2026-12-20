@@ -8,6 +8,7 @@ from decimal import Decimal
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .models import BusinessError
+from .profiles import EMAIL, PHONE, PROFILE_FIELDS
 from .repository import AuditRepository
 
 
@@ -70,10 +71,25 @@ def authenticate(tx, data):
 
 
 def profile(tx, uid, data):
-    name = field(data, "display_name", "姓名或单位名称", 50)
-    contact = field(data, "contact", "联系方式", 50, 5)
+    """Only editable fields for the stored role can be saved."""
+    role = tx.execute("SELECT role FROM users WHERE id=?", (uid,)).fetchone()["role"]
+    name = field(data, "display_name", "姓名", 50)
+    extra = ("major", "grade") if role == "student" else ("position",)
+    values = dict.fromkeys(PROFILE_FIELDS)
+    for key in ("organization", "department", "phone", "email", *extra):
+        label, limit = PROFILE_FIELDS[key]
+        values[key] = field(data, key, label, limit, 0) or None
+
+    phone, email = values["phone"], values["email"]
+    require(phone or email, "手机号和电子邮箱请至少填写一项")
+    require(not phone or PHONE.fullmatch(phone), "请输入有效的 11 位中国大陆手机号")
+    require(not email or EMAIL.fullmatch(email), "请填写有效的电子邮箱，例如 name@example.com")
+    # Keep a compatible primary contact for the original application service.
     tx.execute(
-        "UPDATE users SET display_name=?,contact=? WHERE id=?", (name, contact, uid)
+        """UPDATE users SET display_name=:name,contact=:contact,
+           organization=:organization,department=:department,major=:major,
+           grade=:grade,position=:position,phone=:phone,email=:email WHERE id=:uid""",
+        dict(values, name=name, contact=phone or email, uid=uid),
     )
 
 
@@ -119,14 +135,16 @@ def revision(job):
 
 
 def save_job(tx, uid, data, now, job=None):
-    values = vacancy_fields(data, now)
     if job:
         require(job["employer_id"] == uid, "只能编辑本人岗位", "FORBIDDEN")
         require(
             job["status"] in ("pending_review", "rejected")
             and data.get("revision") == revision(job),
             "岗位已变化，请刷新后重试",
+            "STALE_JOB",
         )
+    values = vacancy_fields(data, now)
+    if job:
         tx.execute(
             """UPDATE jobs SET title=?,content=?,location=?,deadline=?,starts_at=?,ends_at=?,wage_cents=?,headcount=?,pay_unit=?,submitted_at=?,status='pending_review' WHERE id=?""",
             (*values, job["id"]),
@@ -152,6 +170,8 @@ def review(tx, uid, job, data, now):
     )
     decision = data.get("decision")
     require(decision in ("approve", "reject"), "请选择审核结果")
+    if decision == "approve":
+        require(job["deadline"] > now, "申请已截止，请驳回并通知招聘方修改时间")
     reason = field(data, "reason", "驳回原因", 500, 1 if decision == "reject" else 0)
     tx.execute(
         "INSERT INTO job_reviews(job_id,reviewer_id,decision,reason,reviewed_at) VALUES(?,?,?,?,?)",
