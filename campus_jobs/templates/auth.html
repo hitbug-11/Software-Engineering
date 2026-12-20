@@ -43,12 +43,6 @@
             <div class="switch">{{ '已有账号？' if register else '还没有账号？' }}
                 <a href="/auth/{{ 'login' if register else 'register' }}">{{ '去登录' if register else '注册学生或招聘方账号' }}</a>
             </div>
-            {% if config.DEMO_MODE and not register %}
-                <div class="demo-hint">
-                    {{ icon("info",17) }}
-                    <small>演示账号为 student、employer、admin。<br>请使用本次启动终端显示的临时密码。</small>
-                </div>
-            {% endif %}
         </form>
     </div>
 {% endblock %}

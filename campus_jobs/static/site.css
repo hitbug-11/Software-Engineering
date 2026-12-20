@@ -147,9 +147,6 @@ td:last-child { max-width:320px }
 .login input { min-height:48px }
 .login .primary { min-height:48px; font-size:16px; box-shadow:0 6px 16px #00685824 }
 .login .primary:hover { box-shadow:0 8px 20px #00685835 }
-.demo-hint { padding:13px 15px; border:1px solid #d9eeea; border-radius:12px; background:#f1f9f7; color:var(--green); display:flex; gap:9px }
-.demo-hint svg { margin-top:3px }
-.demo-hint small { color:#416961; line-height:1.75 }
 #password { padding-right:48px }
 button.reveal { position:absolute; right:6px; top:50%; transform:translateY(-50%) }
 .reveal[aria-pressed="false"] svg:last-child,.reveal[aria-pressed="true"] svg:first-child { display:none }

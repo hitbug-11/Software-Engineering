@@ -349,11 +349,20 @@ class WebTests(unittest.TestCase):
         )
         self.assertNotIn("资料需复核", self.admin.get("/audit?status=failure").text)
 
-    def test_demo_guidance_only_for_demo(self):
+    def test_pages_omit_launch_details_in_both_modes(self):
         demo = create_app(self.path, demo_mode=True, port=5052)
         regular = create_app(self.path, port=5051)
-        self.assertIn("本次启动终端", demo.test_client().get("/auth/login").text)
-        self.assertNotIn("演示账号", regular.test_client().get("/auth/login").text)
+        for app in (demo, regular):
+            client = app.test_client()
+            for path in ("/auth/login", "/auth/register", "/"):
+                with self.subTest(demo=app.config["DEMO_MODE"], path=path):
+                    if path == "/":
+                        self.post(client, "/auth/login", username="reader", password="test-only")
+                    page = client.get(path)
+                    self.assertEqual(page.status_code, 200)
+                    self.assertIn("时间均为北京时间", page.text)
+                    for hint in ("演示", "临时密码", "启动终端", "demo-hint"):
+                        self.assertNotIn(hint, page.text)
         self.assertNotEqual(
             demo.config["SESSION_COOKIE_NAME"], regular.config["SESSION_COOKIE_NAME"]
         )
